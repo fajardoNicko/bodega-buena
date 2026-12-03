@@ -1,4 +1,4 @@
-# Bodega Buena — database (`bodega_buena.db`)
+# Bodega Buena: database (`bodega_buena.db`)
 
 ```mermaid
 erDiagram

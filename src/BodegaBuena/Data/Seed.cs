@@ -12,7 +12,7 @@ internal static class Seed
         {
             new("Spaghetti", 120, "pack", 24, "Sweet-style Filipino spaghetti pack, good for a family of five."),
             new("Macaroni", 80, "pack", 20, "Elbow macaroni for sopas or macaroni salad."),
-            new("Pancit Canton", 60, "pack", 30, "Stir-fry egg noodles — pampahaba ng buhay."),
+            new("Pancit Canton", 60, "pack", 30, "Stir-fry egg noodles, pampahaba ng buhay."),
             new("Pancit Bihon", 70, "pack", 18, "Thin rice noodles for a classic bihon guisado."),
         }),
         ("NB2", "Meats", "beef", new SeedItem[]
@@ -26,7 +26,7 @@ internal static class Seed
         ("NB3", "Fruits", "apple", new SeedItem[]
         {
             new("Apples", 30, "pc", 60, "Crisp red apples for the fruit bowl."),
-            new("Grapes", 180, "kg", 8, "Seedless grapes — twelve for the New Year."),
+            new("Grapes", 180, "kg", 8, "Seedless grapes, twelve for the New Year."),
             new("Oranges", 25, "pc", 50, "Sweet oranges for good luck and good health."),
             new("Pears", 40, "pc", 30, "Juicy pears for the fruit centerpiece."),
             new("Ponkan", 30, "pc", 40, "Easy-peel ponkan, a Christmas season favorite."),
@@ -57,7 +57,7 @@ internal static class Seed
             new("Macaroni Salad", 150, "tub", 10, "Chicken macaroni salad with pineapple and cheese."),
             new("Potato Salad", 150, "tub", 8, "Creamy potato salad with egg and carrots."),
             new("Buko Pandan", 160, "tub", 9, "Young coconut and pandan jelly in sweet cream."),
-            new("Pandesal", 40, "dozen", 30, "Warm, soft bread rolls — perfect with queso de bola."),
+            new("Pandesal", 40, "dozen", 30, "Warm, soft bread rolls. Perfect with queso de bola."),
         }),
         ("NB8", "Condiments & Sauces", "flask-conical", new SeedItem[]
         {

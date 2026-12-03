@@ -25,7 +25,7 @@
                     @for (int c = 0; c < Model.Categories.Length; c++)
                     {
                         var full = Model.FreeSlots[c] == 0;
-                        <option value="@c" selected="@(c == Model.CategoryIndex)" disabled="@full">@Model.Categories[c].Code · @Model.Categories[c].Name — @(full ? "Shelf full" : $"{Model.FreeSlots[c]} free slot{(Model.FreeSlots[c] == 1 ? "" : "s")}")</option>
+                        <option value="@c" selected="@(c == Model.CategoryIndex)" disabled="@full">@Model.Categories[c].Code · @Model.Categories[c].Name, @(full ? "Shelf full" : $"{Model.FreeSlots[c]} free slot{(Model.FreeSlots[c] == 1 ? "" : "s")}")</option>
                     }
                 </select>
                 <span class="hint">The item goes into the next free slot: shop[c][itemCount[c]].</span>
