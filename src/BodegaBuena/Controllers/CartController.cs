@@ -184,9 +184,9 @@ public sealed class CartController : Controller
         item = null;
         if (c < 0 || c >= ShopCatalog.CategoryCount || i < 0 || i >= ShopCatalog.SlotCapacity) return "That shelf slot does not exist.";
         item = _shop.Catalog.Get(c, i);
-        if (item == null) return "That slot is empty — the item may have been removed.";
+        if (item == null) return "That slot is empty. The item may have been removed.";
         if (qty < 1 || qty > 999) return "Please choose a quantity of at least 1.";
-        if (item.IsSold) return $"Pasensya na — {item.Name} is SOLD out.";
+        if (item.IsSold) return $"Pasensya na, {item.Name} is SOLD out.";
         var cart = _session.Load();
         int idx = cart.IndexOf(item.Id);
         int already = idx >= 0 ? cart.Get(idx)!.Qty : 0;
@@ -221,8 +221,8 @@ public sealed class CartController : Controller
                 warnings.Add($"The price of {item.Name} is now {Fmt.Peso(item.Price)}.");
                 line.UnitPrice = item.Price;
             }
-            if (item.IsSold) warnings.Add($"{item.Name} is now SOLD out — please remove it.");
-            else if (line.Qty > item.Quantity) warnings.Add($"Only {item.Quantity} {item.Unit} of {item.Name} left — please lower the quantity.");
+            if (item.IsSold) warnings.Add($"{item.Name} is now SOLD out. Please remove it.");
+            else if (line.Qty > item.Quantity) warnings.Add($"Only {item.Quantity} {item.Unit} of {item.Name} left. Please lower the quantity.");
         }
         return warnings.ToArray();
     }

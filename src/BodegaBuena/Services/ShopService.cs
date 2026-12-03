@@ -249,7 +249,7 @@ public sealed class ShopService
                 if (!Catalog.TryFind(line.ItemId, out int c, out int i)) { problems.Add($"{line.Name} is no longer available."); continue; }
                 var item = Catalog.Get(c, i)!;
                 if (item.IsSold) problems.Add($"{item.Name} is SOLD out.");
-                else if (line.Qty > item.Quantity) problems.Add($"Only {item.Quantity} {item.Unit} of {item.Name} left — you asked for {line.Qty}.");
+                else if (line.Qty > item.Quantity) problems.Add($"Only {item.Quantity} {item.Unit} of {item.Name} left, but you asked for {line.Qty}.");
                 resolved[k] = (item, c, i, line.Qty);
             }
             if (problems.Count > 0) throw new ShopException(problems.ToArray());
@@ -300,7 +300,7 @@ public sealed class ShopService
                     "UPDATE items SET quantity = quantity - $q, is_sold = CASE WHEN quantity - $q = 0 THEN 1 ELSE 0 END, updated_at = $t WHERE item_id = $i AND quantity >= $q",
                     ("$q", l.Qty), ("$t", now), ("$i", l.ItemId));
                 if (changed != 1) throw new ShopException($"Stock for {l.ItemName} changed. Please review your cart.");
-                Log(conn, tx, l.ItemId, -l.Qty, $"Sold — {orderNo}", now);
+                Log(conn, tx, l.ItemId, -l.Qty, $"Sold ({orderNo})", now);
             }
             tx.Commit();
 

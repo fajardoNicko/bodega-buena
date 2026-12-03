@@ -1,4 +1,4 @@
-# Bodega Buena — the two-dimensional array
+# Bodega Buena: the two-dimensional array
 
 This document explains how the shop catalog uses a hand-written two-dimensional array, in enough detail to demonstrate and defend it.
 
