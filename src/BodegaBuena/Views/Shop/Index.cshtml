@@ -31,7 +31,7 @@
     <section class="crate mb-3" aria-labelledby="results-title">
         <div class="crate-head">
             <div>
-                <p class="eyebrow mb-0">Search · linear scan of all 8 × 12 slots</p>
+                <p class="eyebrow mb-0">Search results</p>
                 <h2 id="results-title" class="mb-0">@Model.Results.Length result@(Model.Results.Length == 1 ? "" : "s") for “@Model.Query”</h2>
             </div>
             <form method="get" action="/" class="row">
@@ -74,7 +74,7 @@
                 <span class="crate-code">@shelf.Category.Code</span>
                 <div>
                     <h2 id="h-@shelf.Category.Code" class="mb-0">@shelf.Category.Name</h2>
-                    <span class="muted text-small num">shop[@shelf.Category.Index] · @shelf.Items.Length of @shelf.Capacity slots used</span>
+                    <span class="muted text-small num">@shelf.Items.Length item@(shelf.Items.Length == 1 ? "" : "s")</span>
                 </div>
             </div>
             <a class="btn btn-ghost btn-sm" href="/shelf/@shelf.Category.Code">Open shelf <i data-lucide="arrow-right"></i></a>
@@ -89,10 +89,6 @@
                 @foreach (var it in shelf.Items)
                 {
                     <partial name="_ItemTile" model="it" view-data='new ViewDataDictionary(ViewData) { ["CategoryIcon"] = shelf.Category.Icon }' />
-                }
-                @for (int k = shelf.Items.Length; k < shelf.Capacity; k++)
-                {
-                    <span class="slot slot-empty" aria-hidden="true"><span class="slot-index num">[@shelf.Category.Index][@k]</span></span>
                 }
             </div>
         }

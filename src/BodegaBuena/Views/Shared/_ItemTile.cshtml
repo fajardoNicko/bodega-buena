@@ -2,8 +2,7 @@
 @{
     var cat = ViewData["CategoryIcon"] as string ?? "package";
 }
-<a class="slot slot-filled @(Model.IsSold ? "is-sold" : "")" href="/item/@Model.CategoryIndex/@Model.SlotIndex" title="@Model.Name — slot [@Model.CategoryIndex][@Model.SlotIndex]">
-    <span class="slot-index num">[@Model.CategoryIndex][@Model.SlotIndex]</span>
+<a class="slot slot-filled @(Model.IsSold ? "is-sold" : "")" href="/item/@Model.CategoryIndex/@Model.SlotIndex" title="@Model.Name">
     <span class="slot-art">
         @if (!string.IsNullOrEmpty(Model.ImagePath))
         {

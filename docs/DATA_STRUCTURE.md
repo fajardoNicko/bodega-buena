@@ -96,11 +96,11 @@ SQLite (`App_Data/bodega_buena.db`) is the permanent store. The arrays are the w
 
 ## 5. Walkthrough for a demo
 
-1. Open the shop. Each crate is `shop[c]`, and the small `[c][i]` label on every tile is the index pair.
+1. Open the shop. Each crate is one `shop[c]`, drawn by traversing its inner array. The shopper sees only products. The array positions are shown to the admin on **Admin → Inventory**, where the Slot column is `[c][i]`.
 2. Click Lumpiang Shanghai. The URL is `/item/1/4`, which is `shop[1][4]`, and the "Only 3 left" ribbon comes from `Quantity <= LowStockLevel`.
 3. Add 3 to the cart, then try to add 1 more: it is blocked because cart quantity plus the new quantity is more than the stock.
 4. Check out. The item turns **SOLD**, a red stamp appears on its tile, and the admin inventory shows it under "Sold".
 5. Sign in as admin and replenish 10. It is available again.
-6. Add 8 items to NB1: the shelf shows "12 of 12" and the shelf option says "Shelf full". Try a 13th and the request is refused.
-7. Remove an item in the middle of NB1. Watch the `[0][i]` labels of later items go down by one.
+6. Add 8 items to NB1: the inventory shows "12 items of 12 slots" and the shelf option says "Shelf full". Try a 13th and the request is refused.
+7. In **Admin → Inventory**, remove an item in the middle of NB1. Watch the Slot column `[0][i]` of later items go down by one.
 8. Restart the app. Everything is rebuilt from SQLite in the same slots.

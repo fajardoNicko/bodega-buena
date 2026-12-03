@@ -35,7 +35,7 @@ Run on 2026-12-03 with the .NET 8.0.428 SDK on Windows 11.
 A Python script drove the running app (`http://localhost:5104`, fresh database) through real HTTP requests, including antiforgery tokens and cookies.
 
 **Shop flow: passed**
-- Home renders all shelves with `[c][i]` labels and empty slots. `/shelf/NB2` loads; `/shelf/NB9`, `/item/1/11` and `/item/9/0` return 404.
+- Home renders all eight shelves with their products. `/shelf/NB2` loads; `/shelf/NB9`, `/item/1/11` and `/item/9/0` return 404.
 - Searching "spaghetti" finds 3 results (name and description matches). An unknown term shows the empty state.
 - Add 2 Christmas Ham works. Adding 50 more is blocked ("only … available and you already have 2").
 - Adding 3 Spaghetti makes the cart total ₱2,060.00. Changing ham to 1 makes it ₱1,210.00.
@@ -53,4 +53,4 @@ A Python script drove the running app (`http://localhost:5104`, fresh database) 
 - The monthly sales page shows "Array = SQL view ✓" and ₱240.00. Order search by customer name works.
 
 **Restart: passed**
-- After restarting the server on the same database, NB1 still shows "11 of 12 slots used" with the edited Spaghetti and without Macaroni, and Puto Bumbong shows 6 available.
+- After restarting the server on the same database, NB1 still shows 11 items with the edited Spaghetti and without Macaroni, and Puto Bumbong shows 6 available.
