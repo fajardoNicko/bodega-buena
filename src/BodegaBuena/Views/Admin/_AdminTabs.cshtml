@@ -2,18 +2,21 @@
     var p = Context.Request.Path.Value ?? "";
     string A(string path) => (path == "/admin" ? p.TrimEnd('/') == "/admin" : p.StartsWith(path)) ? "active" : "";
 }
-<div class="row-between mb-2">
-    <div>
-        <p class="eyebrow mb-0">Admin · signed in as @User.Identity?.Name</p>
-        <h1 class="mb-0">@ViewData["Title"]</h1>
+<div class="office-head">
+    <div class="sign-plate cobalt">
+        <p class="eyebrow mb-0">Back office &middot; Bodega Buena</p>
+        <h1>@ViewData["Title"]</h1>
     </div>
-    <form method="post" action="/admin/logout" asp-antiforgery="true">
-        <button class="btn btn-ghost" type="submit"><i data-lucide="log-out"></i> Sign out</button>
-    </form>
+    <div class="office-who">
+        <span class="badge badge-muted"><i data-lucide="user-round"></i> Signed in as @User.Identity?.Name</span>
+        <form method="post" action="/admin/logout" asp-antiforgery="true">
+            <button class="btn btn-ghost" type="submit"><i data-lucide="log-out"></i> Sign out</button>
+        </form>
+    </div>
 </div>
 <nav class="admin-tabs" aria-label="Admin sections">
-    <a href="/admin" class="@A("/admin")"><i data-lucide="layout-dashboard"></i> Dashboard</a>
-    <a href="/admin/inventory" class="@A("/admin/inventory")"><i data-lucide="boxes"></i> Inventory</a>
+    <a href="/admin" class="@A("/admin")"><i data-lucide="book-open-text"></i> Dashboard</a>
+    <a href="/admin/inventory" class="@A("/admin/inventory")"><i data-lucide="clipboard-list"></i> Inventory</a>
     <a href="/admin/items/new" class="@A("/admin/items")"><i data-lucide="package-plus"></i> Add item</a>
     <a href="/admin/sales" class="@A("/admin/sales")"><i data-lucide="chart-column"></i> Monthly sales</a>
     <a href="/admin/orders" class="@A("/admin/orders")"><i data-lucide="receipt-text"></i> Orders</a>

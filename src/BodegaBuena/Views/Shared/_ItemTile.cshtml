@@ -1,28 +1,33 @@
 @model Item
 @{
     var icon = Model.Icon ?? ViewData["CategoryIcon"] as string ?? "package";
+    var low = Model.Availability == Availability.LowStock;
 }
-<a class="slot slot-filled @(Model.IsSold ? "is-sold" : "")" href="/item/@Model.CategoryIndex/@Model.SlotIndex" title="@Model.Name">
-    <span class="slot-art">
+<a class="product tone-@(Model.CategoryIndex % 4) @(Model.IsSold ? "is-sold" : "")" href="/item/@Model.CategoryIndex/@Model.SlotIndex" title="@Model.Name">
+    <span class="product-label">
         @if (!string.IsNullOrEmpty(Model.ImagePath))
         {
             <img src="@Model.ImagePath" alt="@Model.Name" loading="lazy" />
         }
         else
         {
-            <span class="item-icon"><i data-lucide="@icon"></i></span>
+            <span class="label-badge"><i data-lucide="@icon"></i></span>
         }
         @if (Model.IsSold)
         {
             <span class="stamp-sold">SOLD</span>
         }
     </span>
-    <span class="slot-name">@Model.Name</span>
-    <span class="slot-meta">
-        <span class="price-tag">@Fmt.PesoShort(Model.Price)<small class="unit">/@Model.Unit</small></span>
-        @if (!Model.IsSold)
+    <span class="product-name">@Model.Name</span>
+    <span class="product-foot">
+        <span class="price-card"><b class="num">@Fmt.PesoShort(Model.Price)</b><small>/@Model.Unit</small></span>
+        @if (Model.IsSold)
         {
-            <span class="@Fmt.StockBadge(Model)">@Fmt.StockText(Model)</span>
+            <span class="sold-line">Ubos na</span>
+        }
+        else
+        {
+            <span class="chalk-tag @(low ? "low" : "")">@Fmt.StockText(Model)</span>
         }
     </span>
 </a>

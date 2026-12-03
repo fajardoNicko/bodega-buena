@@ -1,0 +1,10 @@
+@model int
+@{
+    var cls = $"{(Model % 6 != 0 ? "f6" : "")} {(Model % 4 != 0 ? "f4" : "")} {(Model % 2 != 0 ? "f2" : "")}";
+}
+<div class="rack-fill @cls" aria-hidden="true">
+    <div class="crate-stack">
+        <svg class="parol"><use href="#parol" /></svg>
+        <span class="crate-box">Noche Buena</span>
+    </div>
+</div>

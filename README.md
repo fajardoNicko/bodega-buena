@@ -15,7 +15,7 @@ It is one of the four independent apps of **Handaan Suite**, and its required da
 
 | Frame | What you can do |
 |---|---|
-| **Shop: category frames** | Eight crate-style shelves (Pasta & Noodles, Meats, Fruits, Cheese & Dairy, Desserts & Kakanin, Drinks, Salads & Sides, Condiments & Sauces), each drawn by walking its inner array. Every product has its own line icon (ham, grapes, wine, pandesal…) so no tile is blank, plus its price tag, stock and a SOLD stamp when it runs out. Shelf chips, a per-shelf page, and search with sorting by name or price. |
+| **Shop: category frames** | Eight wooden store shelves (Pasta & Noodles, Meats, Fruits, Cheese & Dairy, Desserts & Kakanin, Drinks, Salads & Sides, Condiments & Sauces), each drawn by walking its inner array. Every product sits on the shelf as a tile with its own icon painted like a product label, a yellow price card, a chalkboard stock tag and a big red SOLD stamp when it runs out. A "Presyo ngayon" chalkboard, a grid of aisle signs, a per-shelf page, and search with sorting by name or price. |
 | **Item details** | Opened by index (`/item/{c}/{i}` reads `shop[c][i]`). Shows the image, name, price per unit, quantity available, description and availability ribbon ("Last stock! Only 3 left" or "Sold out"). **Buy now** adds the item and goes straight to checkout; **Add to cart** adds it and stays on the page. |
 | **Customer / Cart** | Cart items with quantity editing, remove, empty cart and a running total. Takes the customer's name, contact number and address. Shows a full-cart warning and blocks adding more than the stock allows. |
 | **Checkout** | Order summary, total and the configurable payment methods (COD, GCash). Stock is checked again when the order is placed. After placing: a success message, an order number (`BB-yyMMdd-####`), a printable receipt and **Go back shopping**. |
@@ -30,6 +30,14 @@ It is one of the four independent apps of **Handaan Suite**, and its required da
 - Checkout is refused when a requested quantity is more than the stock. The cart blocks this earlier too.
 - Adding an item that is already in the cart raises its quantity instead of adding a second row. Invalid quantities and slots are rejected.
 - A 13th item on a shelf gets a "Shelf full" message. A full cart (50 different items) gets a "Cart full" message.
+
+## Look and feel
+
+The shop is dressed as a Filipino **sari-sari store** with palengke signage, drawn entirely in CSS and inline SVG (no photos, no external assets):
+
+- **Palette:** kraft cardboard `#E9D9B8` page, paper white `#FFFDF6`, ink `#141414`, sign red `#D7261E`, chrome yellow `#FFC21A`, cobalt `#1F4FD8`, leaf green `#1E8A3E`, plus darker red, cobalt and green shades for small text.
+- **Type:** Alfa Slab One for sign-painted headings, prices and big numbers; Archivo for body and UI, using its width axis for condensed uppercase labels. Both are bundled in `wwwroot/fonts`, so the app works offline.
+- **Motifs:** a yellow store signboard on a corrugated cobalt tin wall, jeepney stripe bands with chevrons, hand-painted category signs hanging over wooden shelves, slightly rotated price cards, chalkboard stock tags, a "listahan" notebook for the cart, receipt paper with torn edges and a BAYAD NA / COD rubber stamp, ledger-book tables in the back office and a hand-painted bar chart for monthly sales. Hard 3px ink borders and hard offset shadows throughout; a few parol stars carry the Noche Buena mood.
 
 ## The two-dimensional array
 
@@ -63,7 +71,7 @@ Full explanation for demos and defense: [docs/DATA_STRUCTURE.md](docs/DATA_STRUC
 
 ## Tech stack
 
-C# / .NET 8 · ASP.NET Core MVC with Razor views · SQLite through `Microsoft.Data.Sqlite` · `BCrypt.Net-Next` · hand-written CSS (Handaan Suite design system "Pasko sa Gabi") · Lucide icons · Fraunces + Manrope fonts · xUnit.
+C# / .NET 8 · ASP.NET Core MVC with Razor views · SQLite through `Microsoft.Data.Sqlite` · `BCrypt.Net-Next` · hand-written CSS (`sarisari.css`, sari-sari store signage design system) · Lucide icons · Alfa Slab One + Archivo fonts (bundled) · xUnit.
 
 ## Run it
 
@@ -101,7 +109,7 @@ src/BodegaBuena/
   Infrastructure/  CartSession (session cart), ShopOptions, formatting helpers
   Controllers/     Shop, Cart (cart + checkout), Orders (receipt, history), Admin
   Views/           Razor views for every frame
-  wwwroot/         handaan.css (shared design system), bodega.css, site.js, logo
+  wwwroot/         sarisari.css (design system), fonts, site.js, logo (parol in a crate)
 tests/BodegaBuena.Tests/   StructureTests, PersistenceTests
 docs/              DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 ```
@@ -124,7 +132,9 @@ docs/              DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 | ![Item](docs/screenshots/02-item-details.png) | ![Cart](docs/screenshots/04-customer-cart.png) |
 | ![Checkout](docs/screenshots/05-checkout.png) | ![Receipt](docs/screenshots/06-receipt.png) |
 | ![Dashboard](docs/screenshots/07-admin-dashboard.png) | ![Inventory](docs/screenshots/08-admin-inventory.png) |
-| ![Monthly sales](docs/screenshots/10-admin-monthly-sales.png) | ![Mobile](docs/screenshots/11-mobile-shop.png) |
+| ![Search](docs/screenshots/03-search.png) | ![Add item](docs/screenshots/09-admin-add-item.png) |
+| ![Monthly sales](docs/screenshots/10-admin-monthly-sales.png) | ![Mobile shop](docs/screenshots/11-mobile-shop.png) |
+| ![Mobile item](docs/screenshots/12-mobile-item.png) | ![Mobile admin](docs/screenshots/13-mobile-admin.png) |
 
 ---
 

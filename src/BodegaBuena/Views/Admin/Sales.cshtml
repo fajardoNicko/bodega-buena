@@ -2,8 +2,6 @@
 @inject BodegaBuena.Services.ShopService ShopSvc
 @{
     ViewData["Title"] = "Monthly sales";
-    var chart = Model.Months.Take(12).Reverse().ToArray();
-    var max = chart.Length == 0 ? 1m : Math.Max(1m, chart.Max(m => m.Total));
     bool matches = Model.Months.Length == Model.FromView.Length && Model.Months.Zip(Model.FromView).All(p => p.First.Year == p.Second.Year && p.First.Month == p.Second.Month && p.First.Total == p.Second.Total);
 }
 <partial name="_AdminTabs" />
@@ -14,25 +12,19 @@
 }
 else
 {
-    <section class="card mb-3">
-        <div class="card-head">
-            <h2>Sales by year and month</h2>
+    <section class="chart-board mb-3" aria-labelledby="sy-title">
+        <div class="board-head">
+            <h2 id="sy-title">Sales by month</h2>
             <span class="badge @(matches ? "badge-ok" : "badge-out")" title="Totals computed from the order array vs. the monthly_sales SQL view">@(matches ? "Array = SQL view ✓" : "Array ≠ SQL view")</span>
         </div>
-        <div class="bars" role="img" aria-label="Sales per month">
-            @foreach (var m in chart)
-            {
-                var h = (int)Math.Round(m.Total / max * 100);
-                <a class="bar" href="/admin/sales?year=@m.Year&month=@m.Month" title="@m.Label: @Fmt.Peso(m.Total)">
-                    <span class="bar-value">@Fmt.PesoShort(m.Total)</span>
-                    <span class="bar-fill" style="height:@(h)%;@(m.Year == Model.Year && m.Month == Model.Month ? "background:var(--cranberry)" : "")"></span>
-                    <span class="bar-label">@m.Label</span>
-                </a>
-            }
-        </div>
-        <div class="table-wrap mt-3">
+        <partial name="_SalesChart" model="Model.Months" view-data='new ViewDataDictionary(ViewData) { ["Link"] = true, ["SelY"] = Model.Year, ["SelM"] = Model.Month }' />
+    </section>
+
+    <section class="ledger-block" aria-labelledby="yl-title">
+        <div class="ledger-tab tone-1"><i data-lucide="book-open-text"></i><h2 id="yl-title">Sales by year and month</h2></div>
+        <div class="ledger table-wrap">
             <table class="table">
-                <thead><tr><th>Year</th><th>Month</th><th class="num">Orders</th><th class="num">Units sold</th><th class="num">Total sales</th><th></th></tr></thead>
+                <thead><tr><th>Year</th><th>Month</th><th class="num">Orders</th><th class="num">Units sold</th><th class="num">Total sales</th><th><span class="sr-only">Open</span></th></tr></thead>
                 <tbody>
                     @foreach (var m in Model.Months)
                     {
@@ -55,11 +47,12 @@ else
     {
         var label = new DateTime(Model.Year.Value, Model.Month.Value, 1).ToString("MMMM yyyy");
         <div class="split">
-            <section class="card">
-                <h2>Orders in @label</h2>
+            <section class="ledger-block">
+                <div class="ledger-tab tone-2"><i data-lucide="receipt-text"></i><h2>Orders in @label</h2></div>
+                <div class="ledger">
                 @if (Model.MonthOrders.Length == 0)
                 {
-                    <p class="muted">No orders in this month.</p>
+                    <p class="muted mb-0 ledger-empty">No orders in this month.</p>
                 }
                 else
                 {
@@ -75,8 +68,9 @@ else
                         </table>
                     </div>
                 }
+                </div>
             </section>
-            <aside class="panel">
+            <aside class="board">
                 <h2>Top sellers · @label</h2>
                 @if (Model.Top.Length == 0)
                 {
@@ -84,10 +78,10 @@ else
                 }
                 else
                 {
-                    <ol class="mb-0">
+                    <ol class="top-list">
                         @foreach (var t in Model.Top)
                         {
-                            <li><strong>@t.Name</strong> <span class="muted num">(@ShopSvc.Catalog.CategoryNameForCode(t.CategoryCode)) · @t.UnitsSold sold · @Fmt.PesoShort(t.Revenue)</span></li>
+                            <li><span><span class="t-name">@t.Name</span><span class="t-sub num">@ShopSvc.Catalog.CategoryNameForCode(t.CategoryCode) · @t.UnitsSold sold</span></span><span class="t-amt num">@Fmt.PesoShort(t.Revenue)</span></li>
                         }
                     </ol>
                 }

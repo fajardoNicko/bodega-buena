@@ -11,7 +11,8 @@
 }
 
 <form method="post" enctype="multipart/form-data" action="@(editing ? $"/admin/items/{Model.ItemId}/edit" : "/admin/items/new")" asp-antiforgery="true" class="split">
-    <section class="card">
+    <section class="board">
+        <h2>@(editing ? "Item details" : "New item for the shelf")</h2>
         <div class="field">
             <label for="CategoryIndex">Shelf</label>
             @if (editing)
@@ -59,11 +60,11 @@
             <textarea id="Description" name="Description" maxlength="500">@Model.Description</textarea>
         </div>
     </section>
-    <aside class="panel">
+    <aside class="board form-side">
         <div class="field">
-            <label for="Icon">Icon</label>
+            <label for="Icon">Painted label icon</label>
             <div class="icon-picker">
-                <span class="item-icon" data-icon-preview data-fallback="@Model.Categories[Model.CategoryIndex].Icon"><i data-lucide="@(Model.Icon ?? Model.Categories[Model.CategoryIndex].Icon)"></i></span>
+                <span class="item-icon tone-@(Model.CategoryIndex % 4)" data-icon-preview data-fallback="@Model.Categories[Model.CategoryIndex].Icon"><i data-lucide="@(Model.Icon ?? Model.Categories[Model.CategoryIndex].Icon)"></i></span>
                 <select id="Icon" name="Icon" data-icon-select>
                     <option value="">Use the shelf icon</option>
                     @foreach (var choice in BodegaBuena.Data.Seed.IconChoices)
@@ -78,12 +79,12 @@
             <label for="Image">Product image</label>
             @if (!string.IsNullOrEmpty(Model.ImagePath))
             {
-                <img src="@Model.ImagePath" alt="" style="width:100%;border-radius:8px;margin-bottom:8px" />
+                <img src="@Model.ImagePath" alt="" class="preview-img" />
             }
             <input id="Image" name="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
             <span class="hint">JPG, PNG or WebP up to 2 MB. Optional.</span>
         </div>
-        <hr class="gold-rule" />
+        <hr class="rule" />
         <button class="btn btn-primary btn-block" type="submit"><i data-lucide="save"></i> @(editing ? "Save changes" : "Place on shelf")</button>
         <a class="btn btn-ghost btn-block mt-2" href="/admin/inventory">Cancel</a>
     </aside>
