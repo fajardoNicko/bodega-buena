@@ -1,4 +1,4 @@
-# Bodega Buena — test results
+# Bodega Buena: test results
 
 Run on 2026-12-03 with the .NET 8.0.428 SDK on Windows 11.
 
