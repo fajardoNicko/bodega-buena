@@ -4,8 +4,8 @@ namespace BodegaBuena.Structures;
 
 public sealed class ShelfFullException : InvalidOperationException
 {
-    public ShelfFullException(string code, int capacity)
-        : base($"Shelf {code} is full ({capacity} of {capacity} slots used). Remove an item first.") { }
+    public ShelfFullException(string name, int capacity)
+        : base($"The {name} shelf is full ({capacity} of {capacity} slots used). Remove an item first.") { }
 }
 
 public sealed class ShopCatalog
@@ -25,7 +25,7 @@ public sealed class ShopCatalog
         _itemCount = new int[CategoryCount];
         _categories = new Category[CategoryCount];
         for (int c = 0; c < CategoryCount; c++)
-            _categories[c] = new Category { Index = c, Code = $"NB{c + 1}", Name = $"Category {c + 1}", SlotLimit = SlotCapacity };
+            _categories[c] = new Category { Index = c, Code = $"shelf-{c + 1}", Name = $"Category {c + 1}", SlotLimit = SlotCapacity };
     }
 
     public void SetCategory(int c, Category category)
@@ -42,6 +42,12 @@ public sealed class ShopCatalog
         var copy = new Category[CategoryCount];
         for (int c = 0; c < CategoryCount; c++) copy[c] = _categories[c];
         return copy;
+    }
+
+    public string CategoryNameForCode(string code)
+    {
+        int c = IndexOfCategoryCode(code);
+        return c >= 0 ? _categories[c].Name : code;
     }
 
     public int IndexOfCategoryCode(string code)
@@ -71,7 +77,7 @@ public sealed class ShopCatalog
     {
         ArgumentNullException.ThrowIfNull(item);
         CheckCategory(c);
-        if (_itemCount[c] >= SlotCapacity) throw new ShelfFullException(_categories[c].Code, SlotCapacity);
+        if (_itemCount[c] >= SlotCapacity) throw new ShelfFullException(_categories[c].Name, SlotCapacity);
         int slot = _itemCount[c];
         item.CategoryIndex = c;
         item.SlotIndex = slot;
@@ -82,7 +88,7 @@ public sealed class ShopCatalog
 
     public Item Update(int c, int i, Action<Item> change)
     {
-        var item = Get(c, i) ?? throw new InvalidOperationException($"Slot {_categories[c].Code}[{i}] is empty.");
+        var item = Get(c, i) ?? throw new InvalidOperationException($"Slot {i} on the {_categories[c].Name} shelf is empty.");
         change(item);
         item.CategoryIndex = c;
         item.SlotIndex = i;

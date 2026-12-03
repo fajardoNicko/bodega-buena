@@ -6,7 +6,7 @@
 }
 <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="/">Shop</a><span class="sep">/</span>
-    <a href="/shelf/@Model.Category.Code">@Model.Category.Code · @Model.Category.Name</a><span class="sep">/</span>
+    <a href="/shelf/@Model.Category.Code">@Model.Category.Name</a><span class="sep">/</span>
     <span>@it.Name</span>
 </nav>
 
@@ -18,7 +18,7 @@
         }
         else
         {
-            <i data-lucide="@Model.Category.Icon"></i>
+            <span class="item-icon item-icon-lg"><i data-lucide="@(it.Icon ?? Model.Category.Icon)"></i></span>
         }
         @if (it.IsSold)
         {
@@ -27,7 +27,7 @@
     </div>
 
     <div class="panel ornament">
-        <p class="eyebrow">@Model.Category.Code · @Model.Category.Name</p>
+        <p class="eyebrow">@Model.Category.Name</p>
         <h1>@it.Name</h1>
         <p class="item-price num">@Fmt.Peso(it.Price) <span class="muted">per @it.Unit</span></p>
         <div class="row mb-2">

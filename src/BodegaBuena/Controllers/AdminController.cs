@@ -40,6 +40,7 @@ public sealed class ItemFormModel
     public int LowStockLevel { get; set; } = 5;
     public string Description { get; set; } = "";
     public string? ImagePath { get; set; }
+    public string? Icon { get; set; }
     public IFormFile? Image { get; set; }
     public string[] Errors { get; set; } = Array.Empty<string>();
     public Category[] Categories { get; set; } = Array.Empty<Category>();
@@ -186,7 +187,7 @@ public sealed class AdminController : Controller
         try
         {
             if (_shop.Catalog.IsShelfFull(form.CategoryIndex))
-                throw new ShopException($"Shelf {_shop.Catalog.GetCategory(form.CategoryIndex).Code} is full (12 of 12). Remove an item first or choose another shelf.");
+                throw new ShopException($"The {_shop.Catalog.GetCategory(form.CategoryIndex).Name} shelf is full (12 of 12). Remove an item first or choose another shelf.");
             var image = await SaveImage(form.Image);
             var item = _shop.AddItem(form.CategoryIndex, ToInput(form, image));
             TempData["Success"] = $"{item.Name} placed in shop[{item.CategoryIndex}][{item.SlotIndex}].";
@@ -203,7 +204,7 @@ public sealed class AdminController : Controller
         return View("ItemForm", Fill(new ItemFormModel
         {
             ItemId = it.Id, CategoryIndex = it.CategoryIndex, Name = it.Name, Price = it.Price, Unit = it.Unit, Quantity = it.Quantity,
-            LowStockLevel = it.LowStockLevel, Description = it.Description, ImagePath = it.ImagePath,
+            LowStockLevel = it.LowStockLevel, Description = it.Description, ImagePath = it.ImagePath, Icon = it.Icon,
         }));
     }
 
@@ -266,7 +267,7 @@ public sealed class AdminController : Controller
     private static ItemInput ToInput(ItemFormModel f, string? image) => new()
     {
         Name = f.Name ?? "", Price = f.Price, Unit = f.Unit ?? "", Quantity = f.Quantity, LowStockLevel = f.LowStockLevel,
-        Description = f.Description ?? "", ImagePath = image,
+        Description = f.Description ?? "", ImagePath = image, Icon = f.Icon,
     };
 
     private async Task<string?> SaveImage(IFormFile? file)

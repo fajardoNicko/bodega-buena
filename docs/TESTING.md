@@ -4,11 +4,11 @@ Run on 2026-12-03 with the .NET 8.0.428 SDK on Windows 11.
 
 ## Automated tests (`dotnet test`)
 
-**21 passed, 0 failed.**
+**23 passed, 0 failed.**
 
 | Area | Test | What it proves |
 |---|---|---|
-| Category indexing | `Catalog_has_8_categories_with_12_slots_each` | 8×12 layout, NB1–NB8 codes, out-of-range indexes rejected |
+| Category indexing | `Catalog_has_8_categories_with_12_slots_each` | 8×12 layout, default shelf keys, out-of-range indexes rejected |
 | Access / insert | `Insert_places_items_in_next_free_slot_and_access_by_index_works` | `Insert` fills `shop[c][itemCount[c]]`; `Get(c,i)` returns the right item; coordinates are stored on the item |
 | Array capacity | `Inserting_a_13th_item_throws_shelf_full` | 13th insert throws `ShelfFullException`; other shelves are unaffected |
 | Deletion | `Delete_shifts_remaining_items_left_and_reports_shifted` | Deleting from the middle, end and start shifts left, keeps slots packed and fixes `SlotIndex` |
@@ -28,6 +28,8 @@ Run on 2026-12-03 with the .NET 8.0.428 SDK on Windows 11.
 | Capacity + delete | `Admin_insert_respects_shelf_capacity_and_delete_shift_persists` | Shelf full and duplicate-name guards; delete shift survives restart |
 | History safety | `Removing_an_item_with_order_history_keeps_the_order` | Archived items keep their order lines |
 | Sales | `Monthly_sales_from_array_match_sql_view` | Array totals equal the `monthly_sales` view; top seller correct |
+| Icons | `Every_seeded_item_has_its_own_icon_and_admin_can_choose_one` | All 34 seeded items have an icon; admin-chosen icon persists; unknown icons rejected |
+| Upgrade | `Databases_with_old_NB_codes_and_no_icons_are_upgraded` | Older databases get slug keys, item icons and updated order lines on start-up |
 | Security | `Admin_password_is_stored_as_bcrypt_hash` | BCrypt hash, never plaintext; `PRAGMA foreign_keys` = 1 |
 
 ## End-to-end HTTP smoke tests
@@ -35,7 +37,7 @@ Run on 2026-12-03 with the .NET 8.0.428 SDK on Windows 11.
 A Python script drove the running app (`http://localhost:5104`, fresh database) through real HTTP requests, including antiforgery tokens and cookies.
 
 **Shop flow: passed**
-- Home renders all eight shelves with their products. `/shelf/NB2` loads; `/shelf/NB9`, `/item/1/11` and `/item/9/0` return 404.
+- Home renders all eight shelves with their products. `/shelf/meats` loads; `/shelf/nope`, `/item/1/11` and `/item/9/0` return 404.
 - Searching "spaghetti" finds 3 results (name and description matches). An unknown term shows the empty state.
 - Add 2 Christmas Ham works. Adding 50 more is blocked ("only … available and you already have 2").
 - Adding 3 Spaghetti makes the cart total ₱2,060.00. Changing ham to 1 makes it ₱1,210.00.
@@ -45,7 +47,7 @@ A Python script drove the running app (`http://localhost:5104`, fresh database) 
 
 **Admin flow: passed**
 - `/admin/inventory` redirects to login when signed out. A wrong password is rejected; the right one opens the dashboard.
-- The inventory lists all 34 seeded items. Adding 8 items to NB1 places them in `shop[0][4]` … `shop[0][11]`.
+- The inventory lists all 34 seeded items. Adding 8 items to Pasta & Noodles places them in `shop[0][4]` … `shop[0][11]`.
 - The 13th item is refused ("is full") and the shelf shows "Shelf full". A duplicate name and invalid input are rejected with messages.
 - Removing Macaroni (`shop[0][1]`) shifts Pancit Canton into `[0][1]`.
 - Editing Spaghetti's name and price shows up on the item page.
@@ -53,4 +55,4 @@ A Python script drove the running app (`http://localhost:5104`, fresh database) 
 - The monthly sales page shows "Array = SQL view ✓" and ₱240.00. Order search by customer name works.
 
 **Restart: passed**
-- After restarting the server on the same database, NB1 still shows 11 items with the edited Spaghetti and without Macaroni, and Puto Bumbong shows 6 available.
+- After restarting the server on the same database, Pasta & Noodles still shows 11 items with the edited Spaghetti and without Macaroni, and Puto Bumbong shows 6 available.

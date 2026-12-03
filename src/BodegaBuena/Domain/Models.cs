@@ -24,6 +24,7 @@ public sealed class Item
     public int LowStockLevel { get; set; } = 5;
     public string Description { get; set; } = "";
     public string? ImagePath { get; set; }
+    public string? Icon { get; set; }
 
     public bool IsSold => Quantity <= 0;
 

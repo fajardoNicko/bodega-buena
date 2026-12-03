@@ -37,6 +37,7 @@ public sealed class BodegaDb
         using var conn = Open();
         using var tx = conn.BeginTransaction();
         Exec(conn, tx, Schema);
+        Seed.Upgrade(conn, tx);
         if (Scalar<long>(conn, tx, "SELECT COUNT(*) FROM categories") == 0) Seed.Run(conn, tx);
         if (Scalar<long>(conn, tx, "SELECT COUNT(*) FROM admins") == 0)
         {
@@ -92,6 +93,7 @@ public sealed class BodegaDb
             low_stock_level INTEGER NOT NULL DEFAULT 5,
             description     TEXT    NOT NULL DEFAULT '',
             image_path      TEXT    NULL,
+            icon            TEXT    NULL,
             is_sold         INTEGER NOT NULL DEFAULT 0,
             is_active       INTEGER NOT NULL DEFAULT 1,
             created_at      TEXT    NOT NULL,

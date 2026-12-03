@@ -21,6 +21,7 @@ public sealed class ItemInput
     public int LowStockLevel { get; set; } = 5;
     public string Description { get; set; } = "";
     public string? ImagePath { get; set; }
+    public string? Icon { get; set; }
 }
 
 public sealed class CheckoutRequest
@@ -72,7 +73,7 @@ public sealed class ShopService
 
             using (var cmd = BodegaDb.Command(conn, null,
                 """
-                SELECT i.item_id, i.category_id, i.slot_index, i.name, i.price, i.unit, i.quantity, i.low_stock_level, i.description, i.image_path
+                SELECT i.item_id, i.category_id, i.slot_index, i.name, i.price, i.unit, i.quantity, i.low_stock_level, i.description, i.image_path, i.icon
                 FROM items i JOIN categories c ON c.category_id = i.category_id
                 WHERE i.is_active = 1 AND i.slot_index IS NOT NULL
                 ORDER BY c.array_index, i.slot_index
@@ -86,10 +87,11 @@ public sealed class ShopService
                         Id = r.GetInt32(0), Name = r.GetString(3), Price = r.GetDecimal(4), Unit = r.GetString(5),
                         Quantity = r.GetInt32(6), LowStockLevel = r.GetInt32(7), Description = r.GetString(8),
                         ImagePath = r.IsDBNull(9) ? null : r.GetString(9),
+                        Icon = r.IsDBNull(10) ? null : r.GetString(10),
                     };
                     int slot = Catalog.Insert(c, item);
                     if (slot != r.GetInt32(2))
-                        throw new InvalidDataException($"Slot gap in {Catalog.GetCategory(c).Code}: expected slot {slot}, found {r.GetInt32(2)}.");
+                        throw new InvalidDataException($"Slot gap on the {Catalog.GetCategory(c).Name} shelf: expected slot {slot}, found {r.GetInt32(2)}.");
                 }
 
             var lines = new Dictionary<int, List<OrderLine>>();
@@ -129,7 +131,7 @@ public sealed class ShopService
         lock (_sync)
         {
             if (Catalog.IsShelfFull(categoryIndex))
-                throw new ShopException($"Shelf {Catalog.GetCategory(categoryIndex).Code} is full ({ShopCatalog.SlotCapacity} of {ShopCatalog.SlotCapacity}). Remove an item first.");
+                throw new ShopException($"The {Catalog.GetCategory(categoryIndex).Name} shelf is full ({ShopCatalog.SlotCapacity} of {ShopCatalog.SlotCapacity}). Remove an item first.");
             if (Catalog.FindByName(input.Name) != null)
                 throw new ShopException($"\"{input.Name.Trim()}\" is already on a shelf. Update or restock it instead.");
 
@@ -140,11 +142,11 @@ public sealed class ShopService
             using var tx = conn.BeginTransaction();
             long id = BodegaDb.Scalar<long>(conn, tx,
                 """
-                INSERT INTO items (category_id, slot_index, name, price, unit, quantity, low_stock_level, description, image_path, is_sold, created_at, updated_at)
-                VALUES ($cat, $slot, $name, $price, $unit, $qty, $low, $desc, $img, $sold, $t, $t); SELECT last_insert_rowid();
+                INSERT INTO items (category_id, slot_index, name, price, unit, quantity, low_stock_level, description, image_path, icon, is_sold, created_at, updated_at)
+                VALUES ($cat, $slot, $name, $price, $unit, $qty, $low, $desc, $img, $icon, $sold, $t, $t); SELECT last_insert_rowid();
                 """,
                 ("$cat", cat.Id), ("$slot", slot), ("$name", input.Name.Trim()), ("$price", input.Price), ("$unit", input.Unit.Trim()),
-                ("$qty", input.Quantity), ("$low", input.LowStockLevel), ("$desc", input.Description.Trim()), ("$img", input.ImagePath),
+                ("$qty", input.Quantity), ("$low", input.LowStockLevel), ("$desc", input.Description.Trim()), ("$img", input.ImagePath), ("$icon", input.Icon),
                 ("$sold", input.Quantity == 0 ? 1 : 0), ("$t", now));
             if (input.Quantity > 0) Log(conn, tx, id, input.Quantity, "Opening stock", now);
             tx.Commit();
@@ -152,7 +154,7 @@ public sealed class ShopService
             var item = new Item
             {
                 Id = (int)id, Name = input.Name.Trim(), Price = input.Price, Unit = input.Unit.Trim(), Quantity = input.Quantity,
-                LowStockLevel = input.LowStockLevel, Description = input.Description.Trim(), ImagePath = input.ImagePath,
+                LowStockLevel = input.LowStockLevel, Description = input.Description.Trim(), ImagePath = input.ImagePath, Icon = input.Icon,
             };
             Catalog.Insert(categoryIndex, item);
             return item;
@@ -176,11 +178,11 @@ public sealed class ShopService
             BodegaDb.Exec(conn, tx,
                 """
                 UPDATE items SET name=$name, price=$price, unit=$unit, quantity=$qty, low_stock_level=$low, description=$desc,
-                       image_path=COALESCE($img, image_path), is_sold=$sold, updated_at=$t
+                       image_path=COALESCE($img, image_path), icon=COALESCE($icon, icon), is_sold=$sold, updated_at=$t
                 WHERE item_id=$id
                 """,
                 ("$name", input.Name.Trim()), ("$price", input.Price), ("$unit", input.Unit.Trim()), ("$qty", input.Quantity),
-                ("$low", input.LowStockLevel), ("$desc", input.Description.Trim()), ("$img", input.ImagePath),
+                ("$low", input.LowStockLevel), ("$desc", input.Description.Trim()), ("$img", input.ImagePath), ("$icon", input.Icon),
                 ("$sold", input.Quantity == 0 ? 1 : 0), ("$t", now), ("$id", itemId));
             if (delta != 0) Log(conn, tx, itemId, delta, "Admin stock correction", now);
             tx.Commit();
@@ -190,6 +192,7 @@ public sealed class ShopService
                 it.Name = input.Name.Trim(); it.Price = input.Price; it.Unit = input.Unit.Trim(); it.Quantity = input.Quantity;
                 it.LowStockLevel = input.LowStockLevel; it.Description = input.Description.Trim();
                 if (input.ImagePath != null) it.ImagePath = input.ImagePath;
+                if (input.Icon != null) it.Icon = input.Icon;
             });
         }
     }
@@ -352,6 +355,8 @@ public sealed class ShopService
         if (string.IsNullOrWhiteSpace(input.Unit) || input.Unit.Trim().Length > 20) p.Add("Unit is required (e.g. pc, kg, pack).");
         if ((input.Description ?? "").Length > 500) p.Add("Description is limited to 500 characters.");
         input.Description ??= "";
+        if (string.IsNullOrWhiteSpace(input.Icon)) input.Icon = null;
+        else if (!Array.Exists(Data.Seed.IconChoices, x => x.Icon == input.Icon)) p.Add("Please pick an icon from the list.");
         if (p.Count > 0) throw new ShopException(p.ToArray());
     }
 }

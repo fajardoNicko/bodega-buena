@@ -10,7 +10,7 @@ erDiagram
 
     categories {
         INTEGER category_id PK
-        TEXT code UK "NB1..NB8"
+        TEXT code UK "slug, e.g. meats"
         TEXT name
         TEXT icon
         INTEGER array_index UK "0..7 = outer array index"
@@ -29,6 +29,7 @@ erDiagram
         INTEGER low_stock_level
         TEXT description
         TEXT image_path
+        TEXT icon "Lucide icon name"
         INTEGER is_sold "1 when quantity = 0"
         INTEGER is_active "0 = removed from shelf"
         TEXT created_at

@@ -19,13 +19,13 @@
     <section class="crate">
         <div class="crate-head">
             <div class="row">
-                <span class="crate-code">@shelf.Category.Code</span>
+                <span class="crate-badge" aria-hidden="true"><i data-lucide="@shelf.Category.Icon"></i></span>
                 <div>
                     <h2 class="mb-0">@shelf.Category.Name</h2>
                     <span class="muted text-small num">shop[@shelf.Category.Index] · @shelf.Items.Length item@(shelf.Items.Length == 1 ? "" : "s") @(Model.Filter == "all" ? "of 12 slots" : "shown")</span>
                 </div>
             </div>
-            <a class="btn btn-ghost btn-sm" href="/admin/items/new?c=@shelf.Category.Index"><i data-lucide="plus"></i> Add to @shelf.Category.Code</a>
+            <a class="btn btn-ghost btn-sm" href="/admin/items/new?c=@shelf.Category.Index"><i data-lucide="plus"></i> Add here</a>
         </div>
         @if (shelf.Items.Length == 0)
         {
@@ -41,7 +41,7 @@
                         {
                             <tr class="@(it.IsSold ? "inv-row-sold" : "")">
                                 <td class="tnum">[@it.CategoryIndex][@it.SlotIndex]</td>
-                                <td><strong>@it.Name</strong><div class="text-small muted">per @it.Unit · low at @it.LowStockLevel</div></td>
+                                <td><div class="inv-item"><span class="item-icon item-icon-sm"><i data-lucide="@(it.Icon ?? shelf.Category.Icon)"></i></span><div><strong>@it.Name</strong><div class="text-small muted">per @it.Unit · low at @it.LowStockLevel</div></div></div></td>
                                 <td class="num">@Fmt.Peso(it.Price)</td>
                                 <td class="num"><strong>@it.Quantity</strong></td>
                                 <td><span class="@Fmt.StockBadge(it)">@Fmt.StockText(it)</span></td>
@@ -55,7 +55,7 @@
                                 <td>
                                     <div class="btn-group">
                                         <a class="btn btn-ghost btn-sm" href="/admin/items/@it.Id/edit" aria-label="Edit @it.Name"><i data-lucide="pencil"></i></a>
-                                        <form method="post" action="/admin/items/@it.Id/remove" asp-antiforgery="true" data-confirm="Remove @it.Name from shelf @shelf.Category.Code? Items after it will shift left.">
+                                        <form method="post" action="/admin/items/@it.Id/remove" asp-antiforgery="true" data-confirm="Remove @it.Name from the @shelf.Category.Name shelf? Items after it will shift left.">
                                             <button class="btn btn-danger-ghost btn-sm" type="submit" aria-label="Remove @it.Name"><i data-lucide="trash-2"></i></button>
                                         </form>
                                     </div>
