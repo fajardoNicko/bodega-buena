@@ -15,12 +15,12 @@ It is one of the four independent apps of **Handaan Suite**, and its required da
 
 | Frame | What you can do |
 |---|---|
-| **Shop: category frames** | Eight crate-style shelves, NB1 to NB8, each drawn by walking its inner array. Filled slots show `[c][i]`, the price tag, stock and a SOLD stamp; empty slots stay visible. Shelf chips, a per-shelf page, and search with sorting by name or price. |
+| **Shop: category frames** | Eight crate-style shelves, NB1 to NB8, each drawn by walking its inner array. Each product shows its price tag, stock and a SOLD stamp when it runs out. Shelf chips, a per-shelf page, and search with sorting by name or price. |
 | **Item details** | Opened by index (`/item/{c}/{i}` reads `shop[c][i]`). Shows the image, name, price per unit, quantity available, description and availability ribbon ("Last stock! Only 3 left" or "Sold out"). **Buy now** adds the item and goes straight to checkout; **Add to cart** adds it and stays on the page. |
 | **Customer / Cart** | Cart items with quantity editing, remove, empty cart and a running total. Takes the customer's name, contact number and address. Shows a full-cart warning and blocks adding more than the stock allows. |
 | **Checkout** | Order summary, total and the configurable payment methods (COD, GCash). Stock is checked again when the order is placed. After placing: a success message, an order number (`BB-yyMMdd-####`), a printable receipt and **Go back shopping**. |
 | **My Orders** | Order history found by contact number, plus orders placed from this browser. |
-| **Admin** | Login with BCrypt-hashed passwords. Dashboard (total sales, orders, low-stock and sold counts, top sellers, monthly chart). Inventory per shelf with inline **Replenish**, edit, remove and an inventory log. Add item into the next free slot, with a shelf-full guard and optional image upload. Monthly sales grouped by year and month with per-month orders and top sellers. Searchable order records. |
+| **Admin** | Login with BCrypt-hashed passwords. Dashboard (total sales, orders, low-stock and sold counts, top sellers, monthly chart). Inventory per shelf showing each item's array slot `[c][i]` and `n of 12 slots`, with inline **Replenish**, edit, remove and an inventory log. Add item into the next free slot, with a shelf-full guard and optional image upload. Monthly sales grouped by year and month with per-month orders and top sellers. Searchable order records. |
 
 ### Inventory rules
 

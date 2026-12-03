@@ -12,13 +12,9 @@
             <span class="crate-code">@Model.Category.Code</span>
             <div>
                 <h1 class="mb-0">@Model.Category.Name</h1>
-                <span class="muted text-small num">shop[@Model.Category.Index] · @Model.Items.Length of @Model.Capacity slots used</span>
+                <span class="muted text-small num">@Model.Items.Length item@(Model.Items.Length == 1 ? "" : "s") on this shelf</span>
             </div>
         </div>
-        @if (Model.Items.Length >= Model.Capacity)
-        {
-            <span class="ribbon">Shelf full</span>
-        }
     </div>
 
     @if (Model.Items.Length == 0)
@@ -31,10 +27,6 @@
             @foreach (var it in Model.Items)
             {
                 <partial name="_ItemTile" model="it" view-data='new ViewDataDictionary(ViewData) { ["CategoryIcon"] = Model.Category.Icon }' />
-            }
-            @for (int k = Model.Items.Length; k < Model.Capacity; k++)
-            {
-                <span class="slot slot-empty" aria-hidden="true"><span class="slot-index num">[@Model.Category.Index][@k]</span></span>
             }
         </div>
     }

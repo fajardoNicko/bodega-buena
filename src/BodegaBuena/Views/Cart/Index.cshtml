@@ -48,7 +48,7 @@
                                     <a href="/item/@l.CategoryIndex/@l.SlotIndex"><strong>@l.Name</strong></a>
                                     @if (stock != null)
                                     {
-                                        <div class="text-small muted num">shop[@l.CategoryIndex][@l.SlotIndex] · <span class="@Fmt.StockBadge(stock)">@Fmt.StockText(stock)</span></div>
+                                        <div class="text-small mt-0"><span class="@Fmt.StockBadge(stock)">@Fmt.StockText(stock)</span></div>
                                     }
                                 </td>
                                 <td class="num">@Fmt.Peso(l.UnitPrice)</td>
