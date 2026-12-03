@@ -7,9 +7,11 @@
     <a href="/cart">Cart</a><span class="sep">/</span><span>Checkout</span>
 </nav>
 <div class="page-head">
-    <p class="eyebrow">Checkout</p>
-    <h1>Halos tapos na!</h1>
-    <p>Check your order summary, choose how you’ll pay, then place your order.</p>
+    <div class="sign-plate red">
+        <p class="eyebrow mb-0">Checkout</p>
+        <h1>Halos tapos na!</h1>
+    </div>
+    <p class="tape-note">Check the printed summary, choose how you'll pay, then place your order.</p>
 </div>
 
 @if (Model.Problems.Length > 0)
@@ -19,35 +21,41 @@
         <div>
             <div>We couldn’t place your order yet:</div>
             <ul class="mb-0">@foreach (var p in Model.Problems) { <li>@p</li> }</ul>
-            <a href="/cart">Fix it in your cart →</a>
+            <a href="/cart">Fix it in your cart</a>
         </div>
     </div>
 }
 
-<div class="split">
-    <section class="card">
-        <h2>Order summary</h2>
-        <div class="table-wrap">
-            <table class="table">
-                <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead>
+<div class="checkout-grid">
+    <div class="resibo-wrap">
+        <section class="resibo" aria-labelledby="sum-title">
+            <div class="resibo-head">
+                <img src="~/img/logo.svg" alt="" width="54" height="54" />
+                <h2 id="sum-title">Order summary</h2>
+                <p>Bodega Buena &middot; draft resibo</p>
+            </div>
+            <hr class="resibo-cut" />
+            <table class="resibo-lines">
+                <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Subtotal</th></tr></thead>
                 <tbody>
                     @foreach (var l in Model.Lines)
                     {
-                        <tr><td>@l.Name</td><td class="num">@l.Qty @l.Unit</td><td class="num">@Fmt.Peso(l.UnitPrice)</td><td class="num">@Fmt.Peso(l.LineTotal)</td></tr>
+                        <tr><td>@l.Name<span class="sub num">@Fmt.Peso(l.UnitPrice) / @l.Unit</span></td><td class="num">@l.Qty @l.Unit</td><td class="num">@Fmt.Peso(l.LineTotal)</td></tr>
                     }
                 </tbody>
-                <tfoot><tr><td colspan="3">Total</td><td class="num">@Fmt.Peso(Model.Total)</td></tr></tfoot>
+                <tfoot><tr><td colspan="2">Total</td><td class="num">@Fmt.Peso(Model.Total)</td></tr></tfoot>
             </table>
-        </div>
-        <div class="mt-3">
-            <h3>Deliver to</h3>
-            <p class="mb-0"><strong>@Model.Customer.Name</strong> · <span class="num">@Model.Customer.ContactNo</span></p>
-            <p class="muted">@Model.Customer.Address</p>
-            <a class="btn btn-ghost btn-sm" href="/cart"><i data-lucide="pencil"></i> Edit details</a>
-        </div>
-    </section>
+            <hr class="resibo-cut" />
+            <dl class="resibo-meta">
+                <dt>Deliver to</dt><dd>@Model.Customer.Name</dd>
+                <dt>Contact</dt><dd class="num">@Model.Customer.ContactNo</dd>
+                <dt>Address</dt><dd>@Model.Customer.Address</dd>
+            </dl>
+            <p class="resibo-foot"><a class="btn btn-ghost btn-sm" href="/cart"><i data-lucide="pencil"></i> Edit details</a></p>
+        </section>
+    </div>
 
-    <aside class="panel">
+    <aside class="board">
         <form method="post" action="/checkout" asp-antiforgery="true">
             <fieldset class="pay-options">
                 <legend class="label">Payment method</legend>
@@ -60,10 +68,9 @@
                     </label>
                 }
             </fieldset>
-            <hr class="gold-rule" />
-            <div class="row-between mb-2">
+            <div class="total-line">
                 <span class="label">Total to pay</span>
-                <span class="stat-value num">@Fmt.Peso(Model.Total)</span>
+                <span class="price-card price-card-lg"><b class="num">@Fmt.Peso(Model.Total)</b></span>
             </div>
             <button class="btn btn-primary btn-block" type="submit" data-busy-text="Placing order…"><i data-lucide="check"></i> Place order</button>
             <p class="text-small muted mt-2 mb-0">Stock is checked again the moment you place your order.</p>

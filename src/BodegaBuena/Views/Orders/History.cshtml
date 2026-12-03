@@ -3,13 +3,15 @@
     ViewData["Title"] = "My orders";
 }
 <div class="page-head">
-    <p class="eyebrow">Order history</p>
-    <h1>My orders</h1>
-    <p>Look up past orders using the contact number you checked out with.</p>
+    <div class="sign-plate cobalt">
+        <p class="eyebrow mb-0">Order history</p>
+        <h1>My orders</h1>
+    </div>
+    <p class="tape-note">Look up past orders using the contact number you checked out with.</p>
 </div>
 
-<form class="card history-form mb-3" method="get" action="/orders" role="search">
-    <div class="field mb-0">
+<form class="search-strip" method="get" action="/orders" role="search">
+    <div class="field">
         <label for="contact">Contact number</label>
         <input id="contact" name="contact" type="tel" value="@Model.Contact" placeholder="0917 123 4567" maxlength="20" required />
     </div>
@@ -18,14 +20,6 @@
 
 @{
     var list = Model.Contact != null ? Model.Orders : Model.SessionOrders;
-}
-@if (Model.Contact != null)
-{
-    <h2>@Model.Orders.Length order@(Model.Orders.Length == 1 ? "" : "s") for <span class="num">@Model.Contact</span></h2>
-}
-else if (Model.SessionOrders.Length > 0)
-{
-    <h2>Placed on this device</h2>
 }
 
 @if (list.Length == 0)
@@ -39,22 +33,35 @@ else if (Model.SessionOrders.Length > 0)
 }
 else
 {
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Order no.</th><th>Date</th><th>Items</th><th>Payment</th><th class="num">Total</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var o in list)
-                {
-                    <tr>
-                        <td class="tnum"><strong>@o.OrderNo</strong></td>
-                        <td class="tnum">@Fmt.Date(o.OrderDate)</td>
-                        <td>@string.Join(", ", o.Lines.Select(l => $"{l.Qty}× {l.ItemName}"))</td>
-                        <td>@o.PaymentMethod</td>
-                        <td class="num">@Fmt.Peso(o.Total)</td>
-                        <td><a class="btn btn-ghost btn-sm" href="/order/@o.OrderNo">Receipt</a></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <section class="ledger-block">
+        <div class="ledger-tab tone-2">
+            <i data-lucide="receipt-text"></i>
+            @if (Model.Contact != null)
+            {
+                <h2>@Model.Orders.Length order@(Model.Orders.Length == 1 ? "" : "s") for <span class="num">@Model.Contact</span></h2>
+            }
+            else
+            {
+                <h2>Placed on this device</h2>
+            }
+        </div>
+        <div class="ledger table-wrap">
+            <table class="table">
+                <thead><tr><th>Order no.</th><th>Date</th><th>Items</th><th>Payment</th><th class="num">Total</th><th><span class="sr-only">Receipt</span></th></tr></thead>
+                <tbody>
+                    @foreach (var o in list)
+                    {
+                        <tr>
+                            <td class="tnum"><strong>@o.OrderNo</strong></td>
+                            <td class="tnum">@Fmt.Date(o.OrderDate)</td>
+                            <td>@string.Join(", ", o.Lines.Select(l => $"{l.Qty}× {l.ItemName}"))</td>
+                            <td>@o.PaymentMethod</td>
+                            <td class="num">@Fmt.Peso(o.Total)</td>
+                            <td><a class="btn btn-ghost btn-sm" href="/order/@o.OrderNo">Receipt</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 }

@@ -1,40 +1,18 @@
 @model ShopIndexModel
 @{
     ViewData["Title"] = "Shop";
+    var featured = Model.Shelves.Select(s => s.Items.FirstOrDefault(i => !i.IsSold)).Where(i => i != null).Take(6).ToArray();
 }
-
-<section class="hero">
-    <svg class="parol-deco" viewBox="-20 -20 40 46" aria-hidden="true">
-        <path d="M0 -18L4.11 -5.66L17.12 -5.56L6.66 2.16L10.58 14.56L0 7L-10.58 14.56L-6.66 2.16L-17.12 -5.56L-4.11 -5.66Z" fill="none" stroke="#C9A24B" stroke-width="1.2" />
-        <circle r="3" fill="#9B1B30" />
-        <path d="M-5 16 L-6 25 M0 16 L0 26 M5 16 L6 25" stroke="#C9A24B" stroke-width=".8" />
-    </svg>
-    <p class="eyebrow">Noche Buena Market · @DateTime.Now.Year</p>
-    <h1>Everything for the table, shelf by shelf.</h1>
-    <p>Eight shelves, twelve slots each. Pick your ham, your queso de bola and your spaghetti. We keep count so nobody gets an item that’s already sold.</p>
-    <form class="search-bar" method="get" action="/" role="search">
-        <label class="sr-only" for="q">Search the shelves</label>
-        <input id="q" name="q" type="search" placeholder="Search ham, queso, pancit…" value="@Model.Query" maxlength="60" />
-        <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Search</button>
-    </form>
-</section>
-
-<nav class="shelf-chips" aria-label="Jump to shelf">
-    @foreach (var s in Model.Shelves)
-    {
-        <a class="chip" href="#@s.Category.Code"><i data-lucide="@s.Category.Icon"></i> @s.Category.Name</a>
-    }
-</nav>
 
 @if (Model.Results != null)
 {
-    <section class="crate mb-3" aria-labelledby="results-title">
-        <div class="crate-head">
+    <section class="board results-board" aria-labelledby="results-title">
+        <div class="board-head">
             <div>
                 <p class="eyebrow mb-0">Search results</p>
                 <h2 id="results-title" class="mb-0">@Model.Results.Length result@(Model.Results.Length == 1 ? "" : "s") for “@Model.Query”</h2>
             </div>
-            <form method="get" action="/" class="row">
+            <form method="get" action="/">
                 <input type="hidden" name="q" value="@Model.Query" />
                 <label class="sr-only" for="sort">Sort</label>
                 <select id="sort" name="sort" onchange="this.form.submit()">
@@ -56,40 +34,72 @@
         }
         else
         {
-            <div class="slots">
+            <div class="rack">
                 @foreach (var it in Model.Results)
                 {
                     <partial name="_ItemTile" model="it" view-data='new ViewDataDictionary(ViewData) { ["CategoryIcon"] = Model.Catalog.GetCategory(it.CategoryIndex).Icon }' />
                 }
+                <partial name="_RackFill" model="Model.Results.Length" />
             </div>
         }
     </section>
 }
 
+<section class="hero">
+    <div class="hero-sign">
+        <svg class="parol" aria-hidden="true"><use href="#parol" /></svg>
+        <span class="hero-kicker">Tindahan ng Noche Buena &middot; @DateTime.Now.Year</span>
+        <h1>Kumpleto na ang handa mo dito.</h1>
+        <ul class="may-list" aria-label="On the shelves">
+            <li><b>May</b> ham</li>
+            <li><b>May</b> queso de bola</li>
+            <li><b>May</b> spaghetti</li>
+            <li><b>May</b> leche flan</li>
+        </ul>
+        <form class="search-bar" method="get" action="/" role="search">
+            <label class="sr-only" for="q">Search the shelves</label>
+            <input id="q" name="q" type="search" placeholder="Hanapin: ham, queso, pancit…" value="@Model.Query" maxlength="60" />
+            <button class="btn" type="submit"><i data-lucide="search"></i> Search</button>
+        </form>
+    </div>
+    <aside class="chalkboard" aria-labelledby="presyo-title">
+        <h2 id="presyo-title">Presyo ngayon</h2>
+        <p class="chalk-sub">Today's prices, first item on each shelf.</p>
+        <ul class="chalk-list">
+            @foreach (var it in featured)
+            {
+                <li><a href="/item/@it!.CategoryIndex/@it.SlotIndex"><span>@it.Name</span><span class="dots" aria-hidden="true"></span><span class="p num">@Fmt.PesoShort(it.Price)</span><span class="u">/@it.Unit</span></a></li>
+            }
+        </ul>
+        <p class="chalk-foot">Eight shelves, twelve slots each. We keep count so nobody gets an item that's already sold.</p>
+    </aside>
+</section>
+
+<nav aria-label="Jump to shelf">
+    <ul class="aisle">
+        @foreach (var s in Model.Shelves)
+        {
+            <li><a class="tone-@(s.Category.Index % 4)" href="#@s.Category.Code"><span class="aisle-ico" aria-hidden="true"><i data-lucide="@s.Category.Icon"></i></span> @s.Category.Name <span class="aisle-no num" aria-hidden="true">@(s.Category.Index + 1)</span></a></li>
+        }
+    </ul>
+</nav>
+
 @foreach (var shelf in Model.Shelves)
 {
-    <section class="crate" id="@shelf.Category.Code" aria-labelledby="h-@shelf.Category.Code">
-        <div class="crate-head">
-            <div class="row">
-                <span class="crate-badge" aria-hidden="true"><i data-lucide="@shelf.Category.Icon"></i></span>
-                <div>
-                    <h2 id="h-@shelf.Category.Code" class="mb-0">@shelf.Category.Name</h2>
-                    <span class="muted text-small num">@shelf.Items.Length item@(shelf.Items.Length == 1 ? "" : "s")</span>
-                </div>
-            </div>
-            <a class="btn btn-ghost btn-sm" href="/shelf/@shelf.Category.Code">Open shelf <i data-lucide="arrow-right"></i></a>
-        </div>
+    <section class="shelf" id="@shelf.Category.Code" aria-labelledby="h-@shelf.Category.Code">
+        <partial name="_ShelfSign" model="shelf" />
         @if (shelf.Items.Length == 0)
         {
-            <div class="empty"><i data-lucide="package-open"></i><h3>Empty shelf</h3><p>Items for @shelf.Category.Name are coming soon.</p></div>
+            <div class="rack"><div class="empty"><i data-lucide="package-open"></i><h3>Empty shelf</h3><p>Items for @shelf.Category.Name are coming soon.</p></div></div>
         }
         else
         {
-            <div class="slots">
+            <div class="rack">
                 @foreach (var it in shelf.Items)
                 {
                     <partial name="_ItemTile" model="it" view-data='new ViewDataDictionary(ViewData) { ["CategoryIcon"] = shelf.Category.Icon }' />
                 }
+                <partial name="_RackFill" model="shelf.Items.Length" />
             </div>
         }
     </section>

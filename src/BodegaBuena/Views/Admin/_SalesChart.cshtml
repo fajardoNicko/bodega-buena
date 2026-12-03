@@ -1,0 +1,47 @@
+@model MonthlySale[]
+@{
+    int window = ViewData["Window"] as int? ?? 6;
+    bool link = ViewData["Link"] as bool? ?? false;
+    int? selY = ViewData["SelY"] as int?;
+    int? selM = ViewData["SelM"] as int?;
+    var now = DateTime.Now;
+    var end = new DateTime(now.Year, now.Month, 1);
+    foreach (var m in Model)
+    {
+        var d = new DateTime(m.Year, m.Month, 1);
+        if (d > end) end = d;
+    }
+    var slots = Enumerable.Range(0, window).Select(k => end.AddMonths(k - window + 1)).ToArray();
+    var found = slots.Select(d => Model.FirstOrDefault(m => m.Year == d.Year && m.Month == d.Month)).ToArray();
+    var max = Math.Max(1m, found.Max(f => f?.Total ?? 0m));
+}
+<div class="bars" role="img" aria-label="Sales per month, last @window months">
+    @for (int k = 0; k < slots.Length; k++)
+    {
+        var d = slots[k];
+        var m = found[k];
+        var total = m?.Total ?? 0m;
+        var h = (int)Math.Round(total / max * 100);
+        var cls = $"bar tone-{k % 4} {(m == null ? "is-zero" : "")} {(selY == d.Year && selM == d.Month ? "is-current" : "")}";
+        if (link && m != null)
+        {
+            <a class="@cls" href="/admin/sales?year=@d.Year&month=@d.Month" title="@d.ToString("MMM yyyy"): @Fmt.Peso(total)">
+                <span class="bar-value num">@Fmt.PesoShort(total)</span>
+                <span class="bar-fill" style="height:@(h)%"></span>
+            </a>
+        }
+        else
+        {
+            <div class="@cls" title="@d.ToString("MMM yyyy"): @Fmt.Peso(total)">
+                <span class="bar-value num">@Fmt.PesoShort(total)</span>
+                <span class="bar-fill" style="height:@(h)%"></span>
+            </div>
+        }
+    }
+</div>
+<div class="bar-labels" aria-hidden="true">
+    @foreach (var d in slots)
+    {
+        <span>@d.ToString("MMM yy")</span>
+    }
+</div>

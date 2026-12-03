@@ -3,48 +3,73 @@
 @{
     var o = Model.Order;
     ViewData["Title"] = "Receipt " + o.OrderNo;
+    var gcash = o.PaymentMethod.Contains("GCash", StringComparison.OrdinalIgnoreCase);
 }
 @if (Model.JustPlaced)
 {
     <div class="alert alert-success no-print" role="status"><i data-lucide="party-popper"></i><span>Salamat! Your order <span class="num">@o.OrderNo</span> has been placed. Maligayang Pasko!</span></div>
 }
 
-<article class="receipt panel ornament">
-    <header class="receipt-head">
-        <img src="~/img/logo.svg" alt="" width="56" height="56" />
-        <div>
-            <p class="eyebrow mb-0">Official receipt</p>
-            <h1 class="mb-0">Bodega Buena</h1>
-            <span class="muted text-small">Everything for the table, shelf by shelf.</span>
-        </div>
-    </header>
-    <hr class="gold-rule" />
-    <dl class="receipt-meta">
-        <div><dt>Order no.</dt><dd class="num"><strong>@o.OrderNo</strong></dd></div>
-        <div><dt>Date</dt><dd class="num">@Fmt.Date(o.OrderDate)</dd></div>
-        <div><dt>Customer</dt><dd>@o.CustomerName</dd></div>
-        <div><dt>Contact</dt><dd class="num">@o.ContactNo</dd></div>
-        <div class="wide"><dt>Deliver to</dt><dd>@o.Address</dd></div>
-        <div><dt>Payment</dt><dd>@o.PaymentMethod</dd></div>
-        <div><dt>Status</dt><dd><span class="badge badge-ok">@o.Status</span></dd></div>
-    </dl>
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Item</th><th>Shelf</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead>
-            <tbody>
-                @foreach (var l in o.Lines)
+<div class="receipt-grid">
+    <div class="resibo-wrap">
+        <article class="resibo" aria-labelledby="r-title">
+            <div class="resibo-head">
+                <img src="~/img/logo.svg" alt="" width="54" height="54" />
+                <h1 id="r-title">Bodega Buena</h1>
+                <p>Official resibo &middot; sari-sari store</p>
+            </div>
+            <hr class="resibo-cut" />
+            <dl class="resibo-meta">
+                <dt>Order no.</dt><dd class="num"><strong>@o.OrderNo</strong></dd>
+                <dt>Date</dt><dd class="num">@Fmt.Date(o.OrderDate)</dd>
+                <dt>Customer</dt><dd>@o.CustomerName</dd>
+                <dt>Contact</dt><dd class="num">@o.ContactNo</dd>
+                <dt>Deliver to</dt><dd>@o.Address</dd>
+                <dt>Payment</dt><dd>@o.PaymentMethod</dd>
+                <dt>Status</dt><dd>@o.Status</dd>
+            </dl>
+            <hr class="resibo-cut" />
+            <table class="resibo-lines">
+                <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead>
+                <tbody>
+                    @foreach (var l in o.Lines)
+                    {
+                        <tr><td>@l.ItemName<span class="sub">@ShopSvc.Catalog.CategoryNameForCode(l.CategoryCode)</span></td><td class="num">@l.Qty</td><td class="num">@Fmt.Peso(l.UnitPrice)</td><td class="num">@Fmt.Peso(l.LineTotal)</td></tr>
+                    }
+                </tbody>
+                <tfoot><tr><td colspan="3">Total</td><td class="num">@Fmt.Peso(o.Total)</td></tr></tfoot>
+            </table>
+            <div class="stamp-row">
+                @if (gcash)
                 {
-                    <tr><td>@l.ItemName</td><td>@ShopSvc.Catalog.CategoryNameForCode(l.CategoryCode)</td><td class="num">@l.Qty</td><td class="num">@Fmt.Peso(l.UnitPrice)</td><td class="num">@Fmt.Peso(l.LineTotal)</td></tr>
+                    <span class="rubber-stamp"><b>Bayad na</b><small>via GCash</small></span>
                 }
-            </tbody>
-            <tfoot><tr><td colspan="4">Total</td><td class="num">@Fmt.Peso(o.Total)</td></tr></tfoot>
-        </table>
+                else
+                {
+                    <span class="rubber-stamp cobalt"><b>COD</b><small>Bayad pagdating</small></span>
+                }
+            </div>
+            <p class="resibo-foot">Keep this receipt. Present the order number when your delivery arrives.</p>
+            <div class="barcode" aria-hidden="true"></div>
+        </article>
     </div>
-    <p class="text-small muted mt-2 mb-0">Keep this receipt. Present the order number when your delivery arrives.</p>
-</article>
 
-<div class="row mt-3 no-print">
-    <a class="btn btn-primary" href="/"><i data-lucide="store"></i> Go back shopping</a>
-    <button class="btn btn-secondary" type="button" onclick="window.print()"><i data-lucide="printer"></i> Print receipt</button>
-    <a class="btn btn-ghost" href="/orders">My orders</a>
+    <aside class="salamat no-print">
+        <svg class="parol" aria-hidden="true"><use href="#parol" /></svg>
+        <h2>Salamat, suki!</h2>
+        <span class="order-no-big num">@o.OrderNo</span>
+        @if (gcash)
+        {
+            <p>Paid through GCash. Your order is on our list and goes out to @o.CustomerName.</p>
+        }
+        else
+        {
+            <p>Your order is on our list. Please prepare <strong class="num">@Fmt.Peso(o.Total)</strong> in cash when your delivery arrives.</p>
+        }
+        <div class="btn-group">
+            <a class="btn btn-secondary" href="/"><i data-lucide="store"></i> Go back shopping</a>
+            <button class="btn btn-ghost" type="button" onclick="window.print()"><i data-lucide="printer"></i> Print receipt</button>
+            <a class="btn btn-ghost" href="/orders"><i data-lucide="receipt-text"></i> My orders</a>
+        </div>
+    </aside>
 </div>

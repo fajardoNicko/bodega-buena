@@ -1,0 +1,25 @@
+@model ShelfView
+@{
+    var heading = ViewData["Heading"] as string ?? "h2";
+    var n = Model.Items.Length;
+}
+<div class="shelf-sign tone-@(Model.Category.Index % 4)">
+    <div class="shelf-sign-title">
+        <span class="shelf-sign-ico" aria-hidden="true"><i data-lucide="@Model.Category.Icon"></i></span>
+        <div>
+            @if (heading == "h1")
+            {
+                <h1 id="h-@Model.Category.Code">@Model.Category.Name</h1>
+            }
+            else
+            {
+                <h2 id="h-@Model.Category.Code">@Model.Category.Name</h2>
+            }
+            <span class="count num">Estante @(Model.Category.Index + 1) &middot; @n item@(n == 1 ? "" : "s")@(ViewData["CountSuffix"] as string)</span>
+        </div>
+    </div>
+    @if (heading != "h1")
+    {
+        <a class="btn btn-ghost btn-sm" href="/shelf/@Model.Category.Code">Open shelf <i data-lucide="arrow-right"></i></a>
+    }
+</div>

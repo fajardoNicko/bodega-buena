@@ -6,28 +6,20 @@
     <a href="/">Shop</a><span class="sep">/</span><span>@Model.Category.Name</span>
 </nav>
 
-<section class="crate">
-    <div class="crate-head">
-        <div class="row">
-            <span class="crate-badge" aria-hidden="true"><i data-lucide="@Model.Category.Icon"></i></span>
-            <div>
-                <h1 class="mb-0">@Model.Category.Name</h1>
-                <span class="muted text-small num">@Model.Items.Length item@(Model.Items.Length == 1 ? "" : "s") on this shelf</span>
-            </div>
-        </div>
-    </div>
-
+<section class="shelf" aria-labelledby="h-@Model.Category.Code">
+    <partial name="_ShelfSign" model="Model" view-data='new ViewDataDictionary(ViewData) { ["Heading"] = "h1", ["CountSuffix"] = " on this shelf" }' />
     @if (Model.Items.Length == 0)
     {
-        <div class="empty"><i data-lucide="package-open"></i><h3>Empty shelf</h3><p>Nothing on this shelf yet. Check the other shelves.</p><a class="btn btn-secondary" href="/">Back to all shelves</a></div>
+        <div class="rack"><div class="empty"><i data-lucide="package-open"></i><h3>Empty shelf</h3><p>Nothing on this shelf yet. Check the other shelves.</p><a class="btn btn-secondary" href="/">Back to all shelves</a></div></div>
     }
     else
     {
-        <div class="slots slots-lg">
+        <div class="rack rack-lg">
             @foreach (var it in Model.Items)
             {
                 <partial name="_ItemTile" model="it" view-data='new ViewDataDictionary(ViewData) { ["CategoryIcon"] = Model.Category.Icon }' />
             }
+            <partial name="_RackFill" model="Model.Items.Length" />
         </div>
     }
 </section>

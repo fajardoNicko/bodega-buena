@@ -11,44 +11,61 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] is string t ? t + " · " : "")Bodega Buena</title>
-    <meta name="description" content="Bodega Buena: everything for the Noche Buena table, shelf by shelf." />
+    <meta name="description" content="Bodega Buena: the sari-sari store for your Noche Buena table, shelf by shelf." />
+    <meta name="theme-color" content="#1F4FD8" />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/handaan.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/bodega.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/sarisari.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="hd-header">
-        <div class="container">
-            <a class="brand" href="/">
-                <img src="~/img/logo.svg" alt="" />
-                <span>
-                    <span class="brand-name">Bodega Buena</span>
-                    <span class="brand-tag">Everything for the table, shelf by shelf.</span>
+    <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+        <symbol id="parol" viewBox="0 0 60 92">
+            <path d="M30 0 V8" stroke="#141414" stroke-width="2" />
+            <path d="M22 50 C18 62 26 70 20 84 M30 48 C34 60 26 70 31 90 M38 50 C42 62 34 70 40 84" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round" />
+            <path d="M22 50 C18 62 26 70 20 84 M38 50 C42 62 34 70 40 84" fill="none" stroke="#FFC21A" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M30 48 C34 60 26 70 31 90" fill="none" stroke="#1F4FD8" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M30 7 L36.6 22.6 L53.5 23.3 L40.4 34 L44.8 50.4 L30 41 L15.2 50.4 L19.6 34 L6.5 23.3 L23.4 22.6 Z" fill="#D7261E" stroke="#141414" stroke-width="3" stroke-linejoin="round" />
+            <path d="M30 17 L33.4 25.6 L42.6 26.1 L35.5 31.9 L37.8 40.8 L30 35.7 L22.2 40.8 L24.5 31.9 L17.4 26.1 L26.6 25.6 Z" fill="#FFC21A" />
+            <circle cx="30" cy="30" r="3.2" fill="#141414" />
+        </symbol>
+    </svg>
+
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="storefront">
+        <div class="container storefront-inner">
+            <a class="signboard" href="/" aria-label="Bodega Buena, go to the shop">
+                <img class="signboard-logo" src="~/img/logo.svg" alt="" width="64" height="64" />
+                <span class="signboard-text">
+                    <span class="signboard-kicker">Sari-sari store &middot; Noche Buena</span>
+                    <span class="signboard-name">Bodega Buena</span>
+                    <span class="signboard-tag">Everything for the table, shelf by shelf.</span>
                 </span>
             </a>
-            <button class="nav-toggle" type="button" aria-label="Open menu" data-nav-toggle><i data-lucide="menu"></i></button>
-            <nav class="hd-nav" data-nav>
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-nav-toggle><i data-lucide="menu"></i></button>
+            <nav class="store-nav" data-nav aria-label="Main">
                 <a href="/" class="@Active("/")"><i data-lucide="store"></i> Shop</a>
-                <a href="/cart" class="@Active("/cart")"><i data-lucide="shopping-basket"></i> Cart @if (cartCount > 0) { <span class="nav-count num">@cartCount</span> }</a>
+                <a href="/cart" class="@Active("/cart")"><i data-lucide="notebook-pen"></i> Cart @if (cartCount > 0) { <span class="nav-count num">@cartCount</span> }</a>
                 <a href="/orders" class="@Active("/order")"><i data-lucide="receipt-text"></i> My Orders</a>
-                <a href="/admin" class="@Active("/admin")"><i data-lucide="@(isAdmin ? "layout-dashboard" : "lock-keyhole")"></i> Admin</a>
+                <a href="/admin" class="@Active("/admin")"><i data-lucide="@(isAdmin ? "book-open-text" : "lock-keyhole")"></i> Admin</a>
             </nav>
         </div>
     </header>
-    <div class="banderitas" aria-hidden="true"></div>
+    <div class="jeep-band" aria-hidden="true"></div>
 
-    <main class="page">
+    <main class="page" id="main">
         <div class="container">
             <partial name="_Flash" />
             @RenderBody()
         </div>
     </main>
 
-    <footer class="hd-footer">
-        <div class="container">
-            <span>Bodega Buena · part of <strong>Handaan Suite</strong></span>
-            <span>Maligayang Pasko at Manigong Bagong Taon!</span>
+    <footer class="store-foot">
+        <div class="jeep-band" aria-hidden="true"></div>
+        <div class="container store-foot-inner">
+            <svg class="parol parol-sm" aria-hidden="true"><use href="#parol" /></svg>
+            <p class="foot-sign">Maligayang Pasko at Manigong Bagong Taon!</p>
+            <p class="foot-note">Bodega Buena, part of <strong>Handaan Suite</strong>. Salamat, suki!</p>
         </div>
     </footer>
 
