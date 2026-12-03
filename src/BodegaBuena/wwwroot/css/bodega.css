@@ -100,3 +100,4 @@
 .inline-form { display: inline-flex; gap: 6px; align-items: center; }
 .inline-form input[type=number] { width: 88px; min-height: 36px; padding: 6px 8px; }
 .login-card { max-width: 420px; margin: var(--s-4) auto; }
+.tnum { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }

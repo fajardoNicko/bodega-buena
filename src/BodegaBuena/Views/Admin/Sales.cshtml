@@ -36,7 +36,7 @@ else
                     @foreach (var m in Model.Months)
                     {
                         <tr>
-                            <td class="num">@m.Year</td>
+                            <td class="tnum">@m.Year</td>
                             <td>@System.Globalization.CultureInfo.GetCultureInfo("en-PH").DateTimeFormat.GetMonthName(m.Month)</td>
                             <td class="num">@m.OrderCount</td>
                             <td class="num">@m.UnitsSold</td>
@@ -68,7 +68,7 @@ else
                             <tbody>
                                 @foreach (var o in Model.MonthOrders)
                                 {
-                                    <tr><td class="num"><a href="/order/@o.OrderNo">@o.OrderNo</a></td><td>@o.CustomerName</td><td>@o.PaymentMethod</td><td class="num">@Fmt.Peso(o.Total)</td></tr>
+                                    <tr><td class="tnum"><a href="/order/@o.OrderNo">@o.OrderNo</a></td><td>@o.CustomerName</td><td>@o.PaymentMethod</td><td class="num">@Fmt.Peso(o.Total)</td></tr>
                                 }
                             </tbody>
                         </table>

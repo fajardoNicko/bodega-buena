@@ -40,7 +40,7 @@
                         @foreach (var it in shelf.Items)
                         {
                             <tr class="@(it.IsSold ? "inv-row-sold" : "")">
-                                <td class="num">[@it.CategoryIndex][@it.SlotIndex]</td>
+                                <td class="tnum">[@it.CategoryIndex][@it.SlotIndex]</td>
                                 <td><strong>@it.Name</strong><div class="text-small muted">per @it.Unit · low at @it.LowStockLevel</div></td>
                                 <td class="num">@Fmt.Peso(it.Price)</td>
                                 <td class="num"><strong>@it.Quantity</strong></td>
@@ -83,7 +83,7 @@
                 <tbody>
                     @foreach (var l in Model.Log)
                     {
-                        <tr><td class="num">@l.When</td><td>@l.Item</td><td class="num">@(l.Change > 0 ? "+" : "")@l.Change</td><td>@l.Reason</td></tr>
+                        <tr><td class="tnum">@l.When</td><td>@l.Item</td><td class="num">@(l.Change > 0 ? "+" : "")@l.Change</td><td>@l.Reason</td></tr>
                     }
                 </tbody>
             </table>
