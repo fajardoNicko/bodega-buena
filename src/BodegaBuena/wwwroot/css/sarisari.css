@@ -698,3 +698,8 @@ a.bar:hover .bar-fill { filter: brightness(1.08); }
   .resibo { -webkit-mask: none; mask: none; border: 1px solid #999; }
   .print-only { display: block !important; }
 }
+
+.toast-tray { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1000; width: min(560px, calc(100% - 32px)); display: grid; gap: 8px; cursor: pointer; transition: opacity .4s ease, transform .4s ease; }
+.toast-tray .alert { margin: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.toast-tray.is-leaving { opacity: 0; transform: translate(-50%, -12px); }
+@media (prefers-reduced-motion: reduce) { .toast-tray { transition: none; } }
