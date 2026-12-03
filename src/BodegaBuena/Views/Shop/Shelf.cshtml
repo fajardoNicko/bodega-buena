@@ -1,0 +1,33 @@
+@model ShelfView
+@{
+    ViewData["Title"] = Model.Category.Name;
+}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Shop</a><span class="sep">/</span><span>@Model.Category.Code · @Model.Category.Name</span>
+</nav>
+
+<section class="crate">
+    <div class="crate-head">
+        <div class="row">
+            <span class="crate-code">@Model.Category.Code</span>
+            <div>
+                <h1 class="mb-0">@Model.Category.Name</h1>
+                <span class="muted text-small num">@Model.Items.Length item@(Model.Items.Length == 1 ? "" : "s") on this shelf</span>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Items.Length == 0)
+    {
+        <div class="empty"><i data-lucide="package-open"></i><h3>Empty shelf</h3><p>Nothing on this shelf yet. Check the other shelves.</p><a class="btn btn-secondary" href="/">Back to all shelves</a></div>
+    }
+    else
+    {
+        <div class="slots slots-lg">
+            @foreach (var it in Model.Items)
+            {
+                <partial name="_ItemTile" model="it" view-data='new ViewDataDictionary(ViewData) { ["CategoryIcon"] = Model.Category.Icon }' />
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,42 @@
+@model OrdersAdminModel
+@{
+    ViewData["Title"] = "Order records";
+}
+<partial name="_AdminTabs" />
+
+<form class="card history-form mb-3" method="get" action="/admin/orders" role="search">
+    <div class="field">
+        <label for="q">Search by order no., customer name or contact</label>
+        <input id="q" name="q" type="search" value="@Model.Query" maxlength="60" />
+    </div>
+    <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Search</button>
+</form>
+
+<p class="muted num">Showing @Model.Orders.Length of @Model.Total orders, newest first.</p>
+
+@if (Model.Orders.Length == 0)
+{
+    <div class="empty"><i data-lucide="receipt-text"></i><h3>No orders found</h3><p>@(Model.Total == 0 ? "No one has checked out yet." : "Try another search term.")</p></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Order no.</th><th>Date</th><th>Customer</th><th>Contact</th><th>Items</th><th>Payment</th><th class="num">Total</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td class="tnum"><a href="/order/@o.OrderNo">@o.OrderNo</a></td>
+                        <td class="tnum">@Fmt.Date(o.OrderDate)</td>
+                        <td>@o.CustomerName<div class="text-small muted">@o.Address</div></td>
+                        <td class="tnum">@o.ContactNo</td>
+                        <td>@string.Join(", ", o.Lines.Select(l => $"{l.Qty}× {l.ItemName}"))</td>
+                        <td>@o.PaymentMethod</td>
+                        <td class="num"><strong>@Fmt.Peso(o.Total)</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

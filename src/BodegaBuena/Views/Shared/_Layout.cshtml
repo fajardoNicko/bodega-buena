@@ -1,0 +1,61 @@
+@inject CartSession CartState
+@{
+    var cartCount = CartState.Load().Count;
+    var path = Context.Request.Path.Value ?? "/";
+    string Active(string prefix) => (prefix == "/" ? path == "/" || path.StartsWith("/shelf") || path.StartsWith("/item") : path.StartsWith(prefix)) ? "active" : "";
+    var isAdmin = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t ? t + " · " : "")Bodega Buena</title>
+    <meta name="description" content="Bodega Buena — everything for the Noche Buena table, shelf by shelf." />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/handaan.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/bodega.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="hd-header">
+        <div class="container">
+            <a class="brand" href="/">
+                <img src="~/img/logo.svg" alt="" />
+                <span>
+                    <span class="brand-name">Bodega Buena</span>
+                    <span class="brand-tag">Everything for the table, shelf by shelf.</span>
+                </span>
+            </a>
+            <button class="nav-toggle" type="button" aria-label="Open menu" data-nav-toggle><i data-lucide="menu"></i></button>
+            <nav class="hd-nav" data-nav>
+                <a href="/" class="@Active("/")"><i data-lucide="store"></i> Shop</a>
+                <a href="/cart" class="@Active("/cart")"><i data-lucide="shopping-basket"></i> Cart @if (cartCount > 0) { <span class="nav-count num">@cartCount</span> }</a>
+                <a href="/orders" class="@Active("/order")"><i data-lucide="receipt-text"></i> My Orders</a>
+                <a href="/admin" class="@Active("/admin")"><i data-lucide="@(isAdmin ? "layout-dashboard" : "lock-keyhole")"></i> Admin</a>
+            </nav>
+        </div>
+    </header>
+    <div class="banderitas" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="container">
+            <partial name="_Flash" />
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="hd-footer">
+        <div class="container">
+            <span>Bodega Buena · part of <strong>Handaan Suite</strong></span>
+            <span>Maligayang Pasko at Manigong Bagong Taon!</span>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

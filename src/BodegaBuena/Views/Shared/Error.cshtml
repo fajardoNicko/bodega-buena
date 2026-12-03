@@ -1,0 +1,10 @@
+@{
+    var code = ViewData["Code"] as int? ?? 500;
+    ViewData["Title"] = code == 404 ? "Not found" : "Something went wrong";
+}
+<div class="empty mt-4">
+    <i data-lucide="@(code == 404 ? "package-search" : "triangle-alert")"></i>
+    <h1>@(code == 404 ? "Wala dito ’yan" : "May nagkaproblema")</h1>
+    <p>@(code == 404 ? "That page or shelf slot doesn’t exist. It may have been removed." : "Something went wrong on our side. Please try again in a moment.")</p>
+    <a class="btn btn-primary" href="/"><i data-lucide="store"></i> Back to the shop</a>
+</div>

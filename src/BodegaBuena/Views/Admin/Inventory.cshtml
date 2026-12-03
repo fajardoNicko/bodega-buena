@@ -1,0 +1,92 @@
+@model InventoryModel
+@{
+    ViewData["Title"] = "Inventory";
+}
+<partial name="_AdminTabs" />
+
+<div class="row-between mb-3">
+    <div class="row">
+        <a class="chip @(Model.Filter == "all" ? "active" : "")" href="/admin/inventory">All items</a>
+        <a class="chip @(Model.Filter == "low" ? "active" : "")" href="/admin/inventory?filter=low">Low stock</a>
+        <a class="chip @(Model.Filter == "sold" ? "active" : "")" href="/admin/inventory?filter=sold">Sold</a>
+    </div>
+    <a class="btn btn-primary" href="/admin/items/new"><i data-lucide="package-plus"></i> Add item</a>
+</div>
+
+@foreach (var shelf in Model.Shelves)
+{
+    if (Model.Filter != "all" && shelf.Items.Length == 0) { continue; }
+    <section class="crate">
+        <div class="crate-head">
+            <div class="row">
+                <span class="crate-code">@shelf.Category.Code</span>
+                <div>
+                    <h2 class="mb-0">@shelf.Category.Name</h2>
+                    <span class="muted text-small num">shop[@shelf.Category.Index] · @shelf.Items.Length item@(shelf.Items.Length == 1 ? "" : "s") @(Model.Filter == "all" ? "of 12 slots" : "shown")</span>
+                </div>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="/admin/items/new?c=@shelf.Category.Index"><i data-lucide="plus"></i> Add to @shelf.Category.Code</a>
+        </div>
+        @if (shelf.Items.Length == 0)
+        {
+            <div class="empty"><i data-lucide="package-open"></i><h3>Empty shelf</h3><p>Add the first item to @shelf.Category.Name.</p></div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Slot</th><th>Item</th><th class="num">Price</th><th class="num">Qty</th><th>Status</th><th>Replenish</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var it in shelf.Items)
+                        {
+                            <tr class="@(it.IsSold ? "inv-row-sold" : "")">
+                                <td class="tnum">[@it.CategoryIndex][@it.SlotIndex]</td>
+                                <td><strong>@it.Name</strong><div class="text-small muted">per @it.Unit · low at @it.LowStockLevel</div></td>
+                                <td class="num">@Fmt.Peso(it.Price)</td>
+                                <td class="num"><strong>@it.Quantity</strong></td>
+                                <td><span class="@Fmt.StockBadge(it)">@Fmt.StockText(it)</span></td>
+                                <td>
+                                    <form method="post" action="/admin/items/@it.Id/restock" asp-antiforgery="true" class="inline-form">
+                                        <label class="sr-only" for="r-@it.Id">Add stock to @it.Name</label>
+                                        <input id="r-@it.Id" name="qty" type="number" min="1" max="10000" value="10" required />
+                                        <button class="btn btn-pine btn-sm" type="submit"><i data-lucide="plus"></i> Add</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a class="btn btn-ghost btn-sm" href="/admin/items/@it.Id/edit" aria-label="Edit @it.Name"><i data-lucide="pencil"></i></a>
+                                        <form method="post" action="/admin/items/@it.Id/remove" asp-antiforgery="true" data-confirm="Remove @it.Name from shelf @shelf.Category.Code? Items after it will shift left.">
+                                            <button class="btn btn-danger-ghost btn-sm" type="submit" aria-label="Remove @it.Name"><i data-lucide="trash-2"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+<section class="card">
+    <h2>Inventory log</h2>
+    @if (Model.Log.Length == 0)
+    {
+        <p class="muted mb-0">No stock movements yet.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>When</th><th>Item</th><th class="num">Change</th><th>Reason</th></tr></thead>
+                <tbody>
+                    @foreach (var l in Model.Log)
+                    {
+                        <tr><td class="tnum">@l.When</td><td>@l.Item</td><td class="num">@(l.Change > 0 ? "+" : "")@l.Change</td><td>@l.Reason</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

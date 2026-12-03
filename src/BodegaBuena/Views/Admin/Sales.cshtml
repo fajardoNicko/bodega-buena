@@ -1,0 +1,96 @@
+@model SalesModel
+@{
+    ViewData["Title"] = "Monthly sales";
+    var chart = Model.Months.Take(12).Reverse().ToArray();
+    var max = chart.Length == 0 ? 1m : Math.Max(1m, chart.Max(m => m.Total));
+    bool matches = Model.Months.Length == Model.FromView.Length && Model.Months.Zip(Model.FromView).All(p => p.First.Year == p.Second.Year && p.First.Month == p.Second.Month && p.First.Total == p.Second.Total);
+}
+<partial name="_AdminTabs" />
+
+@if (Model.Months.Length == 0)
+{
+    <div class="empty"><i data-lucide="chart-column"></i><h3>No sales yet</h3><p>Once customers place orders, totals per month appear here.</p></div>
+}
+else
+{
+    <section class="card mb-3">
+        <div class="card-head">
+            <h2>Sales by year and month</h2>
+            <span class="badge @(matches ? "badge-ok" : "badge-out")" title="Totals computed from the order array vs. the monthly_sales SQL view">@(matches ? "Array = SQL view ✓" : "Array ≠ SQL view")</span>
+        </div>
+        <div class="bars" role="img" aria-label="Sales per month">
+            @foreach (var m in chart)
+            {
+                var h = (int)Math.Round(m.Total / max * 100);
+                <a class="bar" href="/admin/sales?year=@m.Year&month=@m.Month" title="@m.Label: @Fmt.Peso(m.Total)">
+                    <span class="bar-value">@Fmt.PesoShort(m.Total)</span>
+                    <span class="bar-fill" style="height:@(h)%;@(m.Year == Model.Year && m.Month == Model.Month ? "background:var(--cranberry)" : "")"></span>
+                    <span class="bar-label">@m.Label</span>
+                </a>
+            }
+        </div>
+        <div class="table-wrap mt-3">
+            <table class="table">
+                <thead><tr><th>Year</th><th>Month</th><th class="num">Orders</th><th class="num">Units sold</th><th class="num">Total sales</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var m in Model.Months)
+                    {
+                        <tr>
+                            <td class="tnum">@m.Year</td>
+                            <td>@System.Globalization.CultureInfo.GetCultureInfo("en-PH").DateTimeFormat.GetMonthName(m.Month)</td>
+                            <td class="num">@m.OrderCount</td>
+                            <td class="num">@m.UnitsSold</td>
+                            <td class="num"><strong>@Fmt.Peso(m.Total)</strong></td>
+                            <td><a class="btn btn-ghost btn-sm" href="/admin/sales?year=@m.Year&month=@m.Month">View</a></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot><tr><td colspan="4">All time</td><td class="num">@Fmt.Peso(Model.Months.Sum(m => m.Total))</td><td></td></tr></tfoot>
+            </table>
+        </div>
+    </section>
+
+    @if (Model.Year.HasValue && Model.Month.HasValue)
+    {
+        var label = new DateTime(Model.Year.Value, Model.Month.Value, 1).ToString("MMMM yyyy");
+        <div class="split">
+            <section class="card">
+                <h2>Orders in @label</h2>
+                @if (Model.MonthOrders.Length == 0)
+                {
+                    <p class="muted">No orders in this month.</p>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Order no.</th><th>Customer</th><th>Payment</th><th class="num">Total</th></tr></thead>
+                            <tbody>
+                                @foreach (var o in Model.MonthOrders)
+                                {
+                                    <tr><td class="tnum"><a href="/order/@o.OrderNo">@o.OrderNo</a></td><td>@o.CustomerName</td><td>@o.PaymentMethod</td><td class="num">@Fmt.Peso(o.Total)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+            <aside class="panel">
+                <h2>Top sellers · @label</h2>
+                @if (Model.Top.Length == 0)
+                {
+                    <p class="muted mb-0">Nothing sold.</p>
+                }
+                else
+                {
+                    <ol class="mb-0">
+                        @foreach (var t in Model.Top)
+                        {
+                            <li><strong>@t.Name</strong> <span class="muted num">(@t.CategoryCode) · @t.UnitsSold sold · @Fmt.PesoShort(t.Revenue)</span></li>
+                        }
+                    </ol>
+                }
+            </aside>
+        </div>
+    }
+}
