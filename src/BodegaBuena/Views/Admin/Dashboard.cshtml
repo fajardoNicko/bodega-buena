@@ -1,0 +1,92 @@
+@model DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var max = Model.Months.Length == 0 ? 1m : Math.Max(1m, Model.Months.Max(m => m.Total));
+}
+<partial name="_AdminTabs" />
+
+<div class="grid grid-4 mb-3">
+    <div class="stat"><div class="stat-label">Total sales</div><div class="stat-value">@Fmt.PesoShort(Model.TotalSales)</div></div>
+    <div class="stat"><div class="stat-label">Orders placed</div><div class="stat-value">@Model.OrderCount</div></div>
+    <div class="stat"><div class="stat-label">Items on shelves</div><div class="stat-value">@Model.ItemCount <small class="muted text-small">/ 96 slots</small></div></div>
+    <div class="stat @(Model.LowStock + Model.SoldOut > 0 ? "warn" : "")"><div class="stat-label">Low stock · Sold</div><div class="stat-value">@Model.LowStock · @Model.SoldOut</div></div>
+</div>
+
+<div class="split">
+    <section class="card">
+        <div class="card-head"><h2>Monthly sales</h2><a class="btn btn-ghost btn-sm" href="/admin/sales">Details</a></div>
+        @if (Model.Months.Length == 0)
+        {
+            <div class="empty"><i data-lucide="chart-column"></i><h3>No sales yet</h3><p>Monthly totals appear after the first order.</p></div>
+        }
+        else
+        {
+            <div class="bars" role="img" aria-label="Sales per month">
+                @foreach (var m in Model.Months)
+                {
+                    var h = (int)Math.Round(m.Total / max * 100);
+                    <div class="bar" title="@m.Label: @Fmt.Peso(m.Total)">
+                        <span class="bar-value">@Fmt.PesoShort(m.Total)</span>
+                        <span class="bar-fill" style="height:@(h)%"></span>
+                        <span class="bar-label">@m.Label</span>
+                    </div>
+                }
+            </div>
+        }
+        <h3 class="mt-3">Recent orders</h3>
+        @if (Model.Recent.Length == 0)
+        {
+            <p class="muted">No orders yet.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Order no.</th><th>Customer</th><th>Date</th><th class="num">Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var o in Model.Recent)
+                        {
+                            <tr><td class="num"><a href="/order/@o.OrderNo">@o.OrderNo</a></td><td>@o.CustomerName</td><td class="num">@Fmt.Date(o.OrderDate)</td><td class="num">@Fmt.Peso(o.Total)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <aside class="stack">
+        <section class="panel">
+            <h2>Top sellers</h2>
+            @if (Model.Top.Length == 0)
+            {
+                <p class="muted mb-0">Nothing sold yet.</p>
+            }
+            else
+            {
+                <ol class="mb-0">
+                    @foreach (var t in Model.Top)
+                    {
+                        <li><strong>@t.Name</strong> <span class="muted num">· @t.UnitsSold sold · @Fmt.PesoShort(t.Revenue)</span></li>
+                    }
+                </ol>
+            }
+        </section>
+        <section class="panel">
+            <h2>Needs attention</h2>
+            @if (Model.Attention.Length == 0)
+            {
+                <p class="muted mb-0">All shelves are well stocked. Ayos!</p>
+            }
+            else
+            {
+                <ul class="mb-0" style="padding-left:18px">
+                    @foreach (var it in Model.Attention)
+                    {
+                        <li><a href="/item/@it.CategoryIndex/@it.SlotIndex">@it.Name</a> <span class="@Fmt.StockBadge(it)">@Fmt.StockText(it)</span></li>
+                    }
+                </ul>
+                <a class="btn btn-pine btn-block mt-2" href="/admin/inventory?filter=low"><i data-lucide="package-plus"></i> Replenish</a>
+            }
+        </section>
+    </aside>
+</div>
