@@ -38,9 +38,9 @@ public sealed class PersistenceTests : IDisposable
     public void Seed_builds_8_shelves_and_array_is_reconstructed_from_sqlite()
     {
         var svc = NewService();
-        Assert.Equal("NB1", svc.Catalog.GetCategory(0).Code);
+        Assert.Equal("pasta-noodles", svc.Catalog.GetCategory(0).Code);
         Assert.Equal("Pasta & Noodles", svc.Catalog.GetCategory(0).Name);
-        Assert.Equal("NB8", svc.Catalog.GetCategory(7).Code);
+        Assert.Equal("condiments-sauces", svc.Catalog.GetCategory(7).Code);
         Assert.Equal("Spaghetti", svc.Catalog.Get(0, 0)!.Name);
         Assert.Equal("Christmas Ham", svc.Catalog.Get(1, 0)!.Name);
         Assert.Equal(34, svc.Catalog.TotalItems);
@@ -161,6 +161,37 @@ public sealed class PersistenceTests : IDisposable
         var top = svc.Orders.TopSellers(3);
         Assert.Equal("Grapes", top[0].Name);
         Assert.Equal(3, top[0].UnitsSold);
+    }
+
+    [Fact]
+    public void Every_seeded_item_has_its_own_icon_and_admin_can_choose_one()
+    {
+        var svc = NewService();
+        Assert.All(svc.Catalog.TraverseAll(), it => Assert.False(string.IsNullOrEmpty(it.Icon)));
+        Assert.Equal("ham", svc.Catalog.Get(1, 0)!.Icon);
+        var added = svc.AddItem(2, new ItemInput { Name = "Mangga", Price = 60, Quantity = 5, Unit = "pc", Icon = "cherry" });
+        Assert.Equal("cherry", NewService().Catalog.FindById(added.Id)!.Icon);
+        Assert.Throws<ShopException>(() => svc.AddItem(2, new ItemInput { Name = "Bad icon", Price = 1, Quantity = 1, Unit = "pc", Icon = "not-an-icon" }));
+    }
+
+    [Fact]
+    public void Databases_with_old_NB_codes_and_no_icons_are_upgraded()
+    {
+        var svc = NewService();
+        var ham = svc.Catalog.Get(1, 0)!;
+        svc.Checkout(Req(LineFor(ham, 1)));
+        using (var conn = _db.Open())
+        {
+            BodegaDb.Exec(conn, null, "UPDATE categories SET code = 'NB' || (array_index + 1)");
+            BodegaDb.Exec(conn, null, "UPDATE order_items SET category_code = 'NB2'");
+            BodegaDb.Exec(conn, null, "UPDATE items SET icon = NULL");
+        }
+        _db.EnsureCreated("admin", "secret-pass");
+        var upgraded = NewService();
+        Assert.Equal("meats", upgraded.Catalog.GetCategory(1).Code);
+        Assert.Equal("ham", upgraded.Catalog.Get(1, 0)!.Icon);
+        Assert.Equal("meats", upgraded.Orders.Get(0).Lines[0].CategoryCode);
+        Assert.Equal("Meats", upgraded.Catalog.CategoryNameForCode("meats"));
     }
 
     [Fact]

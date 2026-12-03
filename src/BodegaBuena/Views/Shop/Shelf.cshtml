@@ -3,13 +3,13 @@
     ViewData["Title"] = Model.Category.Name;
 }
 <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Shop</a><span class="sep">/</span><span>@Model.Category.Code · @Model.Category.Name</span>
+    <a href="/">Shop</a><span class="sep">/</span><span>@Model.Category.Name</span>
 </nav>
 
 <section class="crate">
     <div class="crate-head">
         <div class="row">
-            <span class="crate-code">@Model.Category.Code</span>
+            <span class="crate-badge" aria-hidden="true"><i data-lucide="@Model.Category.Icon"></i></span>
             <div>
                 <h1 class="mb-0">@Model.Category.Name</h1>
                 <span class="muted text-small num">@Model.Items.Length item@(Model.Items.Length == 1 ? "" : "s") on this shelf</span>

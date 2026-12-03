@@ -8,11 +8,11 @@ The catalog is a **jagged 2D array**: an outer array of 8 categories, where each
 
 ```
               slot →  0          1          2          3        …   11
-shop[0] NB1  Pasta   [Spaghetti][Macaroni ][P.Canton ][P.Bihon  ][ null ]…[ null ]   itemCount[0] = 4
-shop[1] NB2  Meats   [Xmas Ham ][Lechon   ][Embutido ][Chk BBQ  ][Shanghai][null]…   itemCount[1] = 5
-shop[2] NB3  Fruits  [Apples   ][Grapes   ][Oranges  ][Pears    ][Ponkan][null]…     itemCount[2] = 5
+shop[0]  Pasta   [Spaghetti][Macaroni ][P.Canton ][P.Bihon  ][ null ]…[ null ]   itemCount[0] = 4
+shop[1]  Meats   [Xmas Ham ][Lechon   ][Embutido ][Chk BBQ  ][Shanghai][null]…   itemCount[1] = 5
+shop[2]  Fruits  [Apples   ][Grapes   ][Oranges  ][Pears    ][Ponkan][null]…     itemCount[2] = 5
   ⋮
-shop[7] NB8  Sauces  [B.Ketchup][Sp.Sauce ][Mayo     ][Relish   ][ null ]…[ null ]   itemCount[7] = 4
+shop[7]  Sauces  [B.Ketchup][Sp.Sauce ][Mayo     ][Relish   ][ null ]…[ null ]   itemCount[7] = 4
 ```
 
 ```csharp
@@ -101,6 +101,6 @@ SQLite (`App_Data/bodega_buena.db`) is the permanent store. The arrays are the w
 3. Add 3 to the cart, then try to add 1 more: it is blocked because cart quantity plus the new quantity is more than the stock.
 4. Check out. The item turns **SOLD**, a red stamp appears on its tile, and the admin inventory shows it under "Sold".
 5. Sign in as admin and replenish 10. It is available again.
-6. Add 8 items to NB1: the inventory shows "12 items of 12 slots" and the shelf option says "Shelf full". Try a 13th and the request is refused.
-7. In **Admin → Inventory**, remove an item in the middle of NB1. Watch the Slot column `[0][i]` of later items go down by one.
+6. Add 8 items to Pasta & Noodles: the inventory shows "12 items of 12 slots" and the shelf option says "Shelf full". Try a 13th and the request is refused.
+7. In **Admin → Inventory**, remove an item in the middle of Pasta & Noodles. Watch the Slot column `[0][i]` of later items go down by one.
 8. Restart the app. Everything is rebuilt from SQLite in the same slots.

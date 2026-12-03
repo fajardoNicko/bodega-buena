@@ -22,7 +22,7 @@
 <nav class="shelf-chips" aria-label="Jump to shelf">
     @foreach (var s in Model.Shelves)
     {
-        <a class="chip" href="#@s.Category.Code"><strong>@s.Category.Code</strong> @s.Category.Name</a>
+        <a class="chip" href="#@s.Category.Code"><i data-lucide="@s.Category.Icon"></i> @s.Category.Name</a>
     }
 </nav>
 
@@ -71,7 +71,7 @@
     <section class="crate" id="@shelf.Category.Code" aria-labelledby="h-@shelf.Category.Code">
         <div class="crate-head">
             <div class="row">
-                <span class="crate-code">@shelf.Category.Code</span>
+                <span class="crate-badge" aria-hidden="true"><i data-lucide="@shelf.Category.Icon"></i></span>
                 <div>
                     <h2 id="h-@shelf.Category.Code" class="mb-0">@shelf.Category.Name</h2>
                     <span class="muted text-small num">@shelf.Items.Length item@(shelf.Items.Length == 1 ? "" : "s")</span>

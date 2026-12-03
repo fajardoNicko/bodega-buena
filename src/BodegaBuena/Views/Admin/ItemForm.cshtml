@@ -16,7 +16,7 @@
             <label for="CategoryIndex">Shelf</label>
             @if (editing)
             {
-                <input type="text" value="@Model.Categories[Model.CategoryIndex].Code · @Model.Categories[Model.CategoryIndex].Name" disabled />
+                <input type="text" value="@Model.Categories[Model.CategoryIndex].Name" disabled />
                 <span class="hint">To move an item to another shelf, remove it and add it there.</span>
             }
             else
@@ -25,7 +25,7 @@
                     @for (int c = 0; c < Model.Categories.Length; c++)
                     {
                         var full = Model.FreeSlots[c] == 0;
-                        <option value="@c" selected="@(c == Model.CategoryIndex)" disabled="@full">@Model.Categories[c].Code · @Model.Categories[c].Name, @(full ? "Shelf full" : $"{Model.FreeSlots[c]} free slot{(Model.FreeSlots[c] == 1 ? "" : "s")}")</option>
+                        <option value="@c" selected="@(c == Model.CategoryIndex)" disabled="@full">@Model.Categories[c].Name, @(full ? "Shelf full" : $"{Model.FreeSlots[c]} free slot{(Model.FreeSlots[c] == 1 ? "" : "s")}")</option>
                     }
                 </select>
                 <span class="hint">The item goes into the next free slot: shop[c][itemCount[c]].</span>
@@ -60,6 +60,20 @@
         </div>
     </section>
     <aside class="panel">
+        <div class="field">
+            <label for="Icon">Icon</label>
+            <div class="icon-picker">
+                <span class="item-icon" data-icon-preview data-fallback="@Model.Categories[Model.CategoryIndex].Icon"><i data-lucide="@(Model.Icon ?? Model.Categories[Model.CategoryIndex].Icon)"></i></span>
+                <select id="Icon" name="Icon" data-icon-select>
+                    <option value="">Use the shelf icon</option>
+                    @foreach (var choice in BodegaBuena.Data.Seed.IconChoices)
+                    {
+                        <option value="@choice.Icon" selected="@(choice.Icon == Model.Icon)">@choice.Label</option>
+                    }
+                </select>
+            </div>
+            <span class="hint">Shown on the shelf tile, item page and inventory when there is no photo.</span>
+        </div>
         <div class="field">
             <label for="Image">Product image</label>
             @if (!string.IsNullOrEmpty(Model.ImagePath))

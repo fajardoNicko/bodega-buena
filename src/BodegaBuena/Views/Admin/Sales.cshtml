@@ -1,4 +1,5 @@
 @model SalesModel
+@inject BodegaBuena.Services.ShopService ShopSvc
 @{
     ViewData["Title"] = "Monthly sales";
     var chart = Model.Months.Take(12).Reverse().ToArray();
@@ -86,7 +87,7 @@ else
                     <ol class="mb-0">
                         @foreach (var t in Model.Top)
                         {
-                            <li><strong>@t.Name</strong> <span class="muted num">(@t.CategoryCode) · @t.UnitsSold sold · @Fmt.PesoShort(t.Revenue)</span></li>
+                            <li><strong>@t.Name</strong> <span class="muted num">(@ShopSvc.Catalog.CategoryNameForCode(t.CategoryCode)) · @t.UnitsSold sold · @Fmt.PesoShort(t.Revenue)</span></li>
                         }
                     </ol>
                 }

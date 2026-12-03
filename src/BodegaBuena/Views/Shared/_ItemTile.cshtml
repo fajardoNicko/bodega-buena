@@ -1,6 +1,6 @@
 @model Item
 @{
-    var cat = ViewData["CategoryIcon"] as string ?? "package";
+    var icon = Model.Icon ?? ViewData["CategoryIcon"] as string ?? "package";
 }
 <a class="slot slot-filled @(Model.IsSold ? "is-sold" : "")" href="/item/@Model.CategoryIndex/@Model.SlotIndex" title="@Model.Name">
     <span class="slot-art">
@@ -10,7 +10,7 @@
         }
         else
         {
-            <i data-lucide="@cat"></i>
+            <span class="item-icon"><i data-lucide="@icon"></i></span>
         }
         @if (Model.IsSold)
         {

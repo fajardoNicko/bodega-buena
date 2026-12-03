@@ -1,4 +1,5 @@
 @model ReceiptModel
+@inject BodegaBuena.Services.ShopService ShopSvc
 @{
     var o = Model.Order;
     ViewData["Title"] = "Receipt " + o.OrderNo;
@@ -33,7 +34,7 @@
             <tbody>
                 @foreach (var l in o.Lines)
                 {
-                    <tr><td>@l.ItemName</td><td>@l.CategoryCode</td><td class="num">@l.Qty</td><td class="num">@Fmt.Peso(l.UnitPrice)</td><td class="num">@Fmt.Peso(l.LineTotal)</td></tr>
+                    <tr><td>@l.ItemName</td><td>@ShopSvc.Catalog.CategoryNameForCode(l.CategoryCode)</td><td class="num">@l.Qty</td><td class="num">@Fmt.Peso(l.UnitPrice)</td><td class="num">@Fmt.Peso(l.LineTotal)</td></tr>
                 }
             </tbody>
             <tfoot><tr><td colspan="4">Total</td><td class="num">@Fmt.Peso(o.Total)</td></tr></tfoot>

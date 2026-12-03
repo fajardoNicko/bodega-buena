@@ -16,7 +16,7 @@ public class ShopCatalogTests
         Assert.Equal(12, ShopCatalog.SlotCapacity);
         for (int c = 0; c < 8; c++)
         {
-            Assert.Equal($"NB{c + 1}", shop.GetCategory(c).Code);
+            Assert.Equal($"shelf-{c + 1}", shop.GetCategory(c).Code);
             Assert.Equal(0, shop.CountIn(c));
             Assert.Null(shop.Get(c, 11));
         }
@@ -49,7 +49,7 @@ public class ShopCatalogTests
         Assert.True(shop.IsShelfFull(0));
         Assert.Equal(0, shop.FreeSlots(0));
         var ex = Assert.Throws<ShelfFullException>(() => shop.Insert(0, NewItem(99, "Overflow")));
-        Assert.Contains("NB1", ex.Message);
+        Assert.Contains("Category 1", ex.Message);
         Assert.Equal(12, shop.CountIn(0));
         Assert.Equal(0, shop.Insert(1, NewItem(100, "Other shelf ok")));
     }

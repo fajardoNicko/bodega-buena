@@ -33,6 +33,15 @@
     });
   });
 
+  document.querySelectorAll('[data-icon-select]').forEach(function (sel) {
+    var preview = sel.parentElement.querySelector('[data-icon-preview]');
+    var fallback = preview.getAttribute('data-fallback');
+    sel.addEventListener('change', function () {
+      preview.innerHTML = '<i data-lucide="' + (sel.value || fallback) + '"></i>';
+      if (window.lucide) window.lucide.createIcons();
+    });
+  });
+
   document.querySelectorAll('[data-confirm]').forEach(function (el) {
     el.addEventListener('submit', function (e) {
       if (!window.confirm(el.getAttribute('data-confirm'))) e.preventDefault();
