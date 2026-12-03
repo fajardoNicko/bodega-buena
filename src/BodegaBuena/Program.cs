@@ -1,6 +1,7 @@
 using BodegaBuena.Data;
 using BodegaBuena.Infrastructure;
 using BodegaBuena.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,19 @@ db.EnsureCreated(
 builder.Services.AddSingleton(options);
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton(sp => new ShopService(db, options.PaymentMethods));
+builder.Services.AddSingleton<AdminAuth>();
 builder.Services.AddScoped<CartSession>();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = ".BodegaBuena.Admin";
+        o.LoginPath = "/admin/login";
+        o.LogoutPath = "/admin/logout";
+        o.AccessDeniedPath = "/admin/login";
+        o.SlidingExpiration = true;
+        o.ExpireTimeSpan = TimeSpan.FromHours(4);
+    });
+builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o =>
@@ -37,6 +50,8 @@ app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Logger.LogInformation("Bodega Buena database: {Path}", db.DatabasePath);
