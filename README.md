@@ -116,6 +116,8 @@ docs/              DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 
 ## Assumptions
 
+**Design note:** the guideline suggests one shared "Pasko sa Gabi" palette and font pair for all four apps. At the client's request, each Handaan Suite app now has its own visual identity instead (Fiestack: fiesta street poster, Kadena Fiesta: komiks and teatro poster, Bodega Buena and Pila Buena: sari-sari and palengke signage). The required data structures, features and database rules are unchanged.
+
 - **Third payment option.** The sketch leaves it blank, so only COD and GCash ship. Methods are configurable in `appsettings.json` and no official third option is invented.
 - **Buy vs. Add to cart.** "Buy now" adds the chosen quantity to the cart and goes straight to checkout, or to the customer form if details are missing. Stock is reduced only when the order is placed, never when an item is just sitting in a cart.
 - **Replenish and restock are one action.** It adds quantity and clears the SOLD state.
