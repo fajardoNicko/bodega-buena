@@ -1,0 +1,29 @@
+@model Item
+@{
+    var cat = ViewData["CategoryIcon"] as string ?? "package";
+}
+<a class="slot slot-filled @(Model.IsSold ? "is-sold" : "")" href="/item/@Model.CategoryIndex/@Model.SlotIndex" title="@Model.Name — slot [@Model.CategoryIndex][@Model.SlotIndex]">
+    <span class="slot-index num">[@Model.CategoryIndex][@Model.SlotIndex]</span>
+    <span class="slot-art">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" alt="@Model.Name" loading="lazy" />
+        }
+        else
+        {
+            <i data-lucide="@cat"></i>
+        }
+        @if (Model.IsSold)
+        {
+            <span class="stamp-sold">SOLD</span>
+        }
+    </span>
+    <span class="slot-name">@Model.Name</span>
+    <span class="slot-meta">
+        <span class="price-tag">@Fmt.PesoShort(Model.Price)<small class="unit">/@Model.Unit</small></span>
+        @if (!Model.IsSold)
+        {
+            <span class="@Fmt.StockBadge(Model)">@Fmt.StockText(Model)</span>
+        }
+    </span>
+</a>

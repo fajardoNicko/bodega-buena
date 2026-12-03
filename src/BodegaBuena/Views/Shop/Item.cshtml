@@ -1,0 +1,100 @@
+@model ItemModel
+@{
+    var it = Model.Item;
+    ViewData["Title"] = it.Name;
+    int maxAdd = Math.Max(0, it.Quantity - Model.InCart);
+}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Shop</a><span class="sep">/</span>
+    <a href="/shelf/@Model.Category.Code">@Model.Category.Code · @Model.Category.Name</a><span class="sep">/</span>
+    <span>@it.Name</span>
+</nav>
+
+<div class="item-detail">
+    <div class="item-art @(it.IsSold ? "is-sold" : "")">
+        @if (!string.IsNullOrEmpty(it.ImagePath))
+        {
+            <img src="@it.ImagePath" alt="@it.Name" />
+        }
+        else
+        {
+            <i data-lucide="@Model.Category.Icon"></i>
+        }
+        @if (it.IsSold)
+        {
+            <span class="stamp-sold">SOLD</span>
+        }
+        <span class="slot-index num">shop[@it.CategoryIndex][@it.SlotIndex]</span>
+    </div>
+
+    <div class="panel ornament">
+        <p class="eyebrow">@Model.Category.Code · @Model.Category.Name</p>
+        <h1>@it.Name</h1>
+        <p class="item-price num">@Fmt.Peso(it.Price) <span class="muted">per @it.Unit</span></p>
+        <div class="row mb-2">
+            @if (it.IsSold)
+            {
+                <span class="ribbon ribbon-out">Sold out</span>
+            }
+            else if (it.Availability == Availability.LowStock)
+            {
+                <span class="ribbon">Last stock! Only @it.Quantity left</span>
+            }
+            else
+            {
+                <span class="badge badge-ok num">@it.Quantity @it.Unit available</span>
+            }
+            @if (Model.InCart > 0)
+            {
+                <span class="badge badge-muted num">@Model.InCart in your cart</span>
+            }
+        </div>
+        <p>@(string.IsNullOrWhiteSpace(it.Description) ? "No description yet." : it.Description)</p>
+        <hr class="gold-rule" />
+
+        @if (it.IsSold)
+        {
+            <div class="alert alert-info"><i data-lucide="info"></i><span>Pasensya na, this item is SOLD out. Check back after we replenish the shelf.</span></div>
+            <a class="btn btn-secondary" href="/shelf/@Model.Category.Code"><i data-lucide="arrow-left"></i> Back to @Model.Category.Name</a>
+        }
+        else if (maxAdd == 0)
+        {
+            <div class="alert alert-info"><i data-lucide="info"></i><span>You already have all @it.Quantity available in your cart.</span></div>
+            <a class="btn btn-primary" href="/cart"><i data-lucide="shopping-basket"></i> Go to cart</a>
+        }
+        else
+        {
+            <form method="post" class="stack">
+                <input type="hidden" name="c" value="@it.CategoryIndex" />
+                <input type="hidden" name="i" value="@it.SlotIndex" />
+                <input type="hidden" name="returnUrl" value="/item/@it.CategoryIndex/@it.SlotIndex" />
+                <div class="field">
+                    <label for="qty">Quantity</label>
+                    <div class="qty-stepper" data-stepper>
+                        <button type="button" class="btn btn-ghost icon-btn" data-step="-1" aria-label="Less"><i data-lucide="minus"></i></button>
+                        <input id="qty" name="qty" type="number" class="qty-input" min="1" max="@maxAdd" value="1" required />
+                        <button type="button" class="btn btn-ghost icon-btn" data-step="1" aria-label="More"><i data-lucide="plus"></i></button>
+                    </div>
+                    <span class="hint">Up to @maxAdd more can be added.</span>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" type="submit" formaction="/cart/buy"><i data-lucide="zap"></i> Buy now</button>
+                    <button class="btn btn-secondary" type="submit" formaction="/cart/add"><i data-lucide="shopping-basket"></i> Add to cart</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+@if (Model.Neighbors.Length > 0)
+{
+    <section class="mt-4">
+        <h2>Also on the @Model.Category.Name shelf</h2>
+        <div class="slots">
+            @foreach (var n in Model.Neighbors)
+            {
+                <partial name="_ItemTile" model="n" view-data='new ViewDataDictionary(ViewData) { ["CategoryIcon"] = Model.Category.Icon }' />
+            }
+        </div>
+    </section>
+}

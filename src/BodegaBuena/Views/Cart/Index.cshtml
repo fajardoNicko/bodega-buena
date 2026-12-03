@@ -1,0 +1,111 @@
+@model CartModel
+@{
+    ViewData["Title"] = "Your cart";
+}
+<div class="page-head">
+    <p class="eyebrow">Customer &amp; Cart</p>
+    <h1>Your bayong</h1>
+    <p>Review your items, tell us where to deliver, then proceed to checkout.</p>
+</div>
+
+@foreach (var w in Model.Warnings)
+{
+    <div class="alert alert-info"><i data-lucide="triangle-alert"></i><span>@w</span></div>
+}
+
+<div class="split">
+    <section class="card">
+        <div class="card-head">
+            <h2>Cart items</h2>
+            <span class="muted text-small num">@Model.Cart.Count of @Model.Cart.Capacity slots · @Model.Cart.TotalUnits unit@(Model.Cart.TotalUnits == 1 ? "" : "s")</span>
+        </div>
+        @if (Model.Cart.IsFull)
+        {
+            <div class="alert alert-info"><i data-lucide="info"></i><span>Your cart is full. Remove an item or check out before adding a new one.</span></div>
+        }
+        @if (Model.Lines.Length == 0)
+        {
+            <div class="empty">
+                <i data-lucide="shopping-basket"></i>
+                <h3>Wala pang laman</h3>
+                <p>Your cart is empty. The ham won’t add itself!</p>
+                <a class="btn btn-primary" href="/"><i data-lucide="store"></i> Browse the shelves</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table cart-table">
+                    <thead>
+                        <tr><th>Item</th><th class="num">Price</th><th>Qty</th><th class="num">Subtotal</th><th><span class="sr-only">Remove</span></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in Model.Lines)
+                        {
+                            var stock = Model.Stock.GetValueOrDefault(l.ItemId);
+                            <tr>
+                                <td>
+                                    <a href="/item/@l.CategoryIndex/@l.SlotIndex"><strong>@l.Name</strong></a>
+                                    @if (stock != null)
+                                    {
+                                        <div class="text-small muted num">shop[@l.CategoryIndex][@l.SlotIndex] · <span class="@Fmt.StockBadge(stock)">@Fmt.StockText(stock)</span></div>
+                                    }
+                                </td>
+                                <td class="num">@Fmt.Peso(l.UnitPrice)</td>
+                                <td>
+                                    <form method="post" action="/cart/update" asp-antiforgery="true" class="input-group">
+                                        <input type="hidden" name="itemId" value="@l.ItemId" />
+                                        <label class="sr-only" for="q-@l.ItemId">Quantity of @l.Name</label>
+                                        <input id="q-@l.ItemId" type="number" name="qty" class="qty-input" min="0" max="@(stock?.Quantity ?? l.Qty)" value="@l.Qty" />
+                                        <button class="btn btn-ghost btn-sm" type="submit" aria-label="Update quantity"><i data-lucide="refresh-cw"></i></button>
+                                    </form>
+                                </td>
+                                <td class="num"><strong>@Fmt.Peso(l.LineTotal)</strong></td>
+                                <td>
+                                    <form method="post" action="/cart/remove" asp-antiforgery="true">
+                                        <input type="hidden" name="itemId" value="@l.ItemId" />
+                                        <button class="btn btn-danger-ghost btn-sm icon-btn" type="submit" aria-label="Remove @l.Name"><i data-lucide="trash-2"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3">Total amount</td><td class="num">@Fmt.Peso(Model.Cart.Total)</td><td></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="row-between mt-2">
+                <a class="btn btn-ghost" href="/"><i data-lucide="arrow-left"></i> Keep shopping</a>
+                <form method="post" action="/cart/clear" asp-antiforgery="true">
+                    <button class="btn btn-danger-ghost" type="submit">Empty cart</button>
+                </form>
+            </div>
+        }
+    </section>
+
+    <aside class="panel">
+        <h2>Customer details</h2>
+        <p class="muted text-small">We use these for delivery and your receipt.</p>
+        <form method="post" action="/cart/customer" asp-antiforgery="true">
+            <div class="field">
+                <label for="Name">Customer name</label>
+                <input id="Name" name="Name" type="text" autocomplete="name" required minlength="2" maxlength="80" value="@Model.Customer.Name" placeholder="Juan dela Cruz" />
+            </div>
+            <div class="field">
+                <label for="ContactNo">Contact number (C.N.)</label>
+                <input id="ContactNo" name="ContactNo" type="tel" autocomplete="tel" required maxlength="20" value="@Model.Customer.ContactNo" placeholder="0917 123 4567" />
+            </div>
+            <div class="field">
+                <label for="Address">Delivery address</label>
+                <textarea id="Address" name="Address" autocomplete="street-address" required minlength="5" maxlength="200" placeholder="House no., street, barangay, city">@Model.Customer.Address</textarea>
+            </div>
+            <hr class="gold-rule" />
+            <div class="row-between mb-2">
+                <span class="label">Total</span>
+                <span class="stat-value num">@Fmt.Peso(Model.Cart.Total)</span>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" @(Model.Lines.Length == 0 ? "disabled" : "")><i data-lucide="credit-card"></i> Proceed to checkout</button>
+        </form>
+    </aside>
+</div>
