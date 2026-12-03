@@ -27,10 +27,10 @@ else
                 @foreach (var o in Model.Orders)
                 {
                     <tr>
-                        <td class="num"><a href="/order/@o.OrderNo">@o.OrderNo</a></td>
-                        <td class="num">@Fmt.Date(o.OrderDate)</td>
+                        <td class="tnum"><a href="/order/@o.OrderNo">@o.OrderNo</a></td>
+                        <td class="tnum">@Fmt.Date(o.OrderDate)</td>
                         <td>@o.CustomerName<div class="text-small muted">@o.Address</div></td>
-                        <td class="num">@o.ContactNo</td>
+                        <td class="tnum">@o.ContactNo</td>
                         <td>@string.Join(", ", o.Lines.Select(l => $"{l.Qty}× {l.ItemName}"))</td>
                         <td>@o.PaymentMethod</td>
                         <td class="num"><strong>@Fmt.Peso(o.Total)</strong></td>

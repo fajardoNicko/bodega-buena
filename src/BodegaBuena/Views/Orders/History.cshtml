@@ -46,8 +46,8 @@ else
                 @foreach (var o in list)
                 {
                     <tr>
-                        <td class="num"><strong>@o.OrderNo</strong></td>
-                        <td class="num">@Fmt.Date(o.OrderDate)</td>
+                        <td class="tnum"><strong>@o.OrderNo</strong></td>
+                        <td class="tnum">@Fmt.Date(o.OrderDate)</td>
                         <td>@string.Join(", ", o.Lines.Select(l => $"{l.Qty}× {l.ItemName}"))</td>
                         <td>@o.PaymentMethod</td>
                         <td class="num">@Fmt.Peso(o.Total)</td>

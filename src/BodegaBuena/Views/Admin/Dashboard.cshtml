@@ -46,7 +46,7 @@
                     <tbody>
                         @foreach (var o in Model.Recent)
                         {
-                            <tr><td class="num"><a href="/order/@o.OrderNo">@o.OrderNo</a></td><td>@o.CustomerName</td><td class="num">@Fmt.Date(o.OrderDate)</td><td class="num">@Fmt.Peso(o.Total)</td></tr>
+                            <tr><td class="tnum"><a href="/order/@o.OrderNo">@o.OrderNo</a></td><td>@o.CustomerName</td><td class="tnum">@Fmt.Date(o.OrderDate)</td><td class="num">@Fmt.Peso(o.Total)</td></tr>
                         }
                     </tbody>
                 </table>
